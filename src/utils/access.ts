@@ -3,8 +3,7 @@ import { isSafeHttpUrl } from './apps';
 
 export type DownloadAccessResult =
   | { status: 'allowed' }
-  | { status: 'require_auth'; message: string }
-  | { status: 'require_email_verification'; message: string };
+  | { status: 'require_auth'; message: string };
 
 export type DeveloperAccessResult =
   | { status: 'allowed' }
@@ -30,18 +29,12 @@ const VALID_APP_PLATFORMS = new Set<AppPlatform>(['windows', 'android', 'ios']);
 const VERSION_PATTERN = /^[0-9]+\.[0-9]+(\.[0-9]+)?(-[a-zA-Z0-9.\-]+)?$/;
 
 export function evaluateDownloadAccess(
-  user: { emailVerified?: boolean | null } | null | undefined,
+  user: { uid?: string } | null | undefined,
 ): DownloadAccessResult {
   if (!user) {
     return {
       status: 'require_auth',
       message: 'لازم تسجّل الدخول أو تنشئ حساب الأول علشان تقدر تحمّل التطبيق.',
-    };
-  }
-  if (user.emailVerified !== true) {
-    return {
-      status: 'require_email_verification',
-      message: 'أكّد بريدك الإلكتروني الأول من الرابط اللي اتبعتلك علشان تقدر تحمّل التطبيق.',
     };
   }
   return { status: 'allowed' };

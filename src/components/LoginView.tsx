@@ -11,15 +11,50 @@ import {
   Lock,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
-import { registerWithEmail, signInWithEmail } from '../services/authService';
+import {
+  registerWithEmail,
+  signInWithEmail,
+  signInWithGoogle,
+} from '../services/authService';
 import { formatArabicConsoleError } from '../utils/access';
 import {
   formatFirebaseAuthError,
+  formatGoogleAuthError,
+  isAuthCancelledError,
   validateSignInForm,
   validateSignUpForm,
   type FirebaseAuthErrorDetails,
 } from '../utils/auth';
 import { BrandMark } from './Header';
+
+// Official Google "G" mark, inline so no icon package is needed.
+function GoogleIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        fill="#EA4335"
+        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+      />
+    </svg>
+  );
+}
 
 interface LoginViewProps {
   logoText?: string;
@@ -47,7 +82,11 @@ export function LoginView({
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [errorInfo, setErrorInfo] = useState<FirebaseAuthErrorDetails | null>(null);
+
+  // One lock for both paths so neither button can be fired twice.
+  const busy = submitting || googleLoading;
 
   const switchTab = (tab: AuthTab) => {
     setActiveTab(tab);
@@ -86,6 +125,29 @@ export function LoginView({
       setErrorInfo(formatFirebaseAuthError(error));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (busy) {
+      return;
+    }
+    setErrorInfo(null);
+    setGoogleLoading(true);
+    try {
+      await signInWithGoogle();
+      onAuthSuccess('signin');
+    } catch (error) {
+      // The user closed the Google window themselves: not an error, no message.
+      if (isAuthCancelledError(error)) {
+        return;
+      }
+      console.error(
+        formatArabicConsoleError('فشل تسجيل الدخول باستخدام Google', error),
+      );
+      setErrorInfo(formatGoogleAuthError(error));
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -195,39 +257,67 @@ export function LoginView({
           </button>
         </div>
 
+        {errorInfo && (
+          <div
+            role="alert"
+            className="mt-5 flex items-start gap-2.5 rounded-[11px] border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-800"
+          >
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 shrink-0 text-red-600"
+              aria-hidden="true"
+            />
+            <div className="min-w-0 flex-1 space-y-1">
+              <p>{errorInfo.label}</p>
+              {errorInfo.code && (
+                <p dir="ltr" className="break-all text-right text-xs font-mono text-red-700/90">
+                  {errorInfo.code}
+                </p>
+              )}
+              {errorInfo.message && errorInfo.message !== errorInfo.label && (
+                <p dir="ltr" className="break-all text-right text-xs text-red-700/80">
+                  {errorInfo.message}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Google sign-in — same action for both tabs; a new Google account is created on first use. */}
+        <button
+          type="button"
+          onClick={() => void handleGoogleSignIn()}
+          disabled={busy}
+          aria-label="المتابعة باستخدام حساب Google"
+          aria-busy={googleLoading}
+          className="mt-5 inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-[12px] border border-nazzel-border-strong bg-nazzel-card px-6 py-3 text-[15px] font-bold text-nazzel-text shadow-[0_2px_10px_rgba(0,0,0,0.10)] transition-all hover:border-nazzel-gold hover:bg-nazzel-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green disabled:opacity-65 cursor-pointer"
+        >
+          {googleLoading ? (
+            <Loader2
+              className="h-4 w-4 animate-spin text-nazzel-green"
+              aria-hidden="true"
+            />
+          ) : (
+            <GoogleIcon className="h-5 w-5" />
+          )}
+          <span aria-live="polite">
+            {googleLoading ? 'جارٍ فتح نافذة Google…' : 'المتابعة باستخدام Google'}
+          </span>
+        </button>
+
+        <div className="mt-5 flex items-center gap-3">
+          <span className="h-px flex-1 bg-nazzel-border" aria-hidden="true" />
+          <span className="text-xs font-semibold text-nazzel-muted">أو بالإيميل</span>
+          <span className="h-px flex-1 bg-nazzel-border" aria-hidden="true" />
+        </div>
+
         <form
           id="auth-form-panel"
           role="tabpanel"
           aria-labelledby={activeTab === 'signup' ? 'tab-signup' : 'tab-signin'}
           onSubmit={(event) => void handleSubmit(event)}
           noValidate
-          className="mt-6 space-y-4"
+          className="mt-5 space-y-4"
         >
-          {errorInfo && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-[11px] border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-800"
-            >
-              <AlertCircle
-                className="mt-0.5 h-4 w-4 shrink-0 text-red-600"
-                aria-hidden="true"
-              />
-              <div className="min-w-0 flex-1 space-y-1">
-                <p>{errorInfo.label}</p>
-                {errorInfo.code && (
-                  <p dir="ltr" className="break-all text-right text-xs font-mono text-red-700/90">
-                    {errorInfo.code}
-                  </p>
-                )}
-                {errorInfo.message && errorInfo.message !== errorInfo.label && (
-                  <p dir="ltr" className="break-all text-right text-xs text-red-700/80">
-                    {errorInfo.message}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-
           <div>
             <label
               htmlFor="auth-email"
@@ -249,7 +339,7 @@ export function LoginView({
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="name@example.com"
-                disabled={submitting}
+                disabled={busy}
                 className="h-12 w-full rounded-[11px] border border-nazzel-border bg-nazzel-card pr-10 pl-3.5 text-right text-sm text-nazzel-text placeholder:text-nazzel-muted/75 transition-colors focus:border-nazzel-green focus:outline-none focus:ring-2 focus:ring-nazzel-green/20 disabled:opacity-60"
               />
             </div>
@@ -278,7 +368,7 @@ export function LoginView({
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="••••••••"
-                disabled={submitting}
+                disabled={busy}
                 className="h-12 w-full rounded-[11px] border border-nazzel-border bg-nazzel-card pr-10 pl-10 text-right text-sm text-nazzel-text placeholder:text-nazzel-muted/75 transition-colors focus:border-nazzel-green focus:outline-none focus:ring-2 focus:ring-nazzel-green/20 disabled:opacity-60"
               />
               <button
@@ -323,7 +413,7 @@ export function LoginView({
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
                   placeholder="••••••••"
-                  disabled={submitting}
+                  disabled={busy}
                   className="h-12 w-full rounded-[11px] border border-nazzel-border bg-nazzel-card pr-10 pl-10 text-right text-sm text-nazzel-text placeholder:text-nazzel-muted/75 transition-colors focus:border-nazzel-green focus:outline-none focus:ring-2 focus:ring-nazzel-green/20 disabled:opacity-60"
                 />
                 <button
@@ -348,7 +438,7 @@ export function LoginView({
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={busy}
             className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-[12px] bg-nazzel-green px-6 py-3 text-[15px] font-bold text-nazzel-on-primary shadow-[0_6px_18px_rgba(14,124,102,0.22)] transition-all hover:bg-nazzel-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green disabled:opacity-65 cursor-pointer"
           >
             {submitting && (

@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   deriveDisplayName,
+  formatGoogleAuthError,
+  isAuthCancelledError,
   isValidEmail,
   mapFirebaseAuthError,
   validateSignInForm,
@@ -74,4 +76,29 @@ test('mapFirebaseAuthError maps required Firebase Auth codes and returns raw cod
   assert.equal(mapFirebaseAuthError({ code: 'auth/network-request-failed' }), 'مشكلة في الاتصال');
   assert.equal(mapFirebaseAuthError({ code: 'auth/custom-unknown-code' }), 'auth/custom-unknown-code');
   assert.doesNotMatch(mapFirebaseAuthError({ code: 'auth/custom-unknown-code' }), /غير متوقع/);
+});
+
+test('isAuthCancelledError treats a closed Google popup as "no error"', () => {
+  assert.equal(isAuthCancelledError({ code: 'auth/popup-closed-by-user' }), true);
+  assert.equal(isAuthCancelledError({ code: 'auth/cancelled-popup-request' }), true);
+  assert.equal(isAuthCancelledError({ code: 'auth/popup-blocked' }), false);
+});
+
+test('formatGoogleAuthError maps the Google popup and credential codes', () => {
+  assert.match(
+    formatGoogleAuthError({ code: 'auth/popup-blocked' }).label,
+    /النوافذ المنبثقة/,
+  );
+  assert.match(
+    formatGoogleAuthError({ code: 'auth/account-exists-with-different-credential' }).label,
+    /بطريقة تانية/,
+  );
+  assert.match(
+    formatGoogleAuthError({ code: 'auth/network-request-failed' }).label,
+    /الاتصال/,
+  );
+  assert.equal(
+    formatGoogleAuthError({ code: 'auth/email-already-in-use' }).label,
+    'الإيميل ده مسجل بالفعل',
+  );
 });

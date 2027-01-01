@@ -149,3 +149,66 @@ export function formatFirebaseAuthError(error: unknown): FirebaseAuthErrorDetail
     message,
   };
 }
+
+// Firebase codes that mean "the user changed their mind", not a failure.
+const AUTH_CANCELLED_CODES = new Set([
+  'auth/popup-closed-by-user',
+  'auth/cancelled-popup-request',
+  'auth/user-cancelled',
+]);
+
+export function isAuthCancelledError(error: unknown): boolean {
+  const { code, message } = extractFirebaseErrorDetails(error);
+  if (AUTH_CANCELLED_CODES.has(code)) {
+    return true;
+  }
+  const combined = `${code} ${message}`.toLowerCase();
+  return (
+    combined.includes('popup-closed-by-user') ||
+    combined.includes('cancelled-popup-request')
+  );
+}
+
+/**
+ * Google sign-in speaks its own set of Firebase codes (popup blocked, popup
+ * cancelled, an existing email/password account on the same email, an
+ * unauthorized domain). Everything else falls back to the shared mapping.
+ */
+export function formatGoogleAuthError(error: unknown): FirebaseAuthErrorDetails {
+  const { code, message } = extractFirebaseErrorDetails(error);
+  let label: string;
+
+  switch (code) {
+    case 'auth/popup-blocked':
+      label = 'المتصفح منع فتح نافذة Google — اسمح بالنوافذ المنبثقة للموقع وجرّب تاني.';
+      break;
+    case 'auth/account-exists-with-different-credential':
+      label =
+        'الإيميل ده مسجل عندنا بطريقة تانية — سجّل دخول بنفس الإيميل وكلمة المرور الأول، وبعد كده تقدر تدخل بجوجل.';
+      break;
+    case 'auth/unauthorized-domain':
+      label =
+        'الدومين ده مش مسموح في إعدادات المشروع — لازم يتضاف في Authorized domains في Firebase Console.';
+      break;
+    case 'auth/operation-not-allowed':
+      label = 'تسجيل الدخول بجوجل مش متفعّل في المشروع — فعّل Google في Firebase Console.';
+      break;
+    case 'auth/network-request-failed':
+      label = 'مشكلة في الاتصال بالإنترنت — راجع الشبكة وجرّب تاني.';
+      break;
+    case 'auth/web-storage-unsupported':
+      label =
+        'المتصفح مانع التخزين (كوكيز أو وضع خاص) — اسمح بالتخزين للموقع وجرّب تاني.';
+      break;
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+    case 'auth/user-cancelled':
+      // Not an error: the user closed the Google window on purpose.
+      label = '';
+      break;
+    default:
+      label = mapFirebaseAuthError(error);
+  }
+
+  return { label, code, message };
+}

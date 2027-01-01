@@ -2,10 +2,12 @@ import {
   browserLocalPersistence,
   createUserWithEmailAndPassword,
   EmailAuthProvider,
+  GoogleAuthProvider,
   onAuthStateChanged,
   reauthenticateWithCredential,
   setPersistence,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   updatePassword,
   type User,
@@ -289,6 +291,28 @@ export async function signInWithEmail(email: string, password: string): Promise<
   const credential = await signInWithEmailAndPassword(auth, cleanEmail, password);
   await ensureUserProfileDoc(credential.user, cleanEmail);
   return credential.user;
+}
+
+/**
+ * Google sign-in. Same contract as `signInWithEmail` / `registerWithEmail`:
+ * resolves with the Firebase `User`, and makes sure the Firestore profile
+ * document exists in exactly the same collection and shape the email flow uses
+ * (`users/{uid}`), so a brand-new Google account is stored like any other user.
+ */
+export async function signInWithGoogle(): Promise<User> {
+  await ensureLocalPersistence();
+
+  const provider = new GoogleAuthProvider();
+  // Show the account chooser instead of silently reusing the last Google account.
+  provider.setCustomParameters({ prompt: 'select_account' });
+
+  const credential = await signInWithPopup(auth, provider);
+  const user = credential.user;
+
+  // Non-fatal, identical to the email paths: existing profiles are left untouched.
+  await ensureUserProfileDoc(user, (user.email ?? '').trim());
+
+  return user;
 }
 
 export async function signOutUser(): Promise<void> {

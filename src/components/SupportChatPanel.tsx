@@ -191,7 +191,7 @@ export function SupportChatPanel({
                   className={`rounded-[14px] px-4 py-3 text-sm leading-relaxed shadow-[0_2px_10px_rgba(11,59,50,0.07)] ${
                     isUser
                       ? 'rounded-br-[4px] bg-nazzel-green text-nazzel-on-primary'
-                      : 'rounded-bl-[4px] border border-[#B8C7D3] bg-[#E7EEF3] text-[#13221E]'
+                      : 'rounded-bl-[4px] border border-[var(--nazzel-border-strong)] bg-[var(--nazzel-surface-sunken)] text-[var(--nazzel-text)]'
                   }`}
                 >
                   <p className="whitespace-pre-wrap break-words text-right">{msg.text}</p>

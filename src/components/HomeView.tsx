@@ -77,7 +77,7 @@ export function HomeView({
       {error && !loading && (
         <div className="nazzel-card mx-auto max-w-xl p-8 text-center">
           <AlertCircle
-            className="mx-auto h-9 w-9 text-[#9A3412]"
+            className="mx-auto h-9 w-9 text-[var(--nazzel-danger)]"
             aria-hidden="true"
           />
           <h2 className="mt-4 text-lg font-bold text-nazzel-text">

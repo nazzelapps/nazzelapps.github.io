@@ -18,8 +18,6 @@ import { loadPublishedApps } from './services/appsService';
 import {
   loadUserProfile,
   recordUserDownload,
-  reloadCurrentUser,
-  resendVerificationEmail,
   signOutUser,
   subscribeToAuthState,
 } from './services/authService';
@@ -230,32 +228,6 @@ function NazzelShell() {
     [currentUser, startVerifiedDownload],
   );
 
-  const handleResendVerification = useCallback(async () => {
-    if (!currentUser) {
-      return;
-    }
-    await resendVerificationEmail(currentUser);
-  }, [currentUser]);
-
-  const handleRefreshVerification = useCallback(async (): Promise<boolean> => {
-    if (!currentUser) {
-      return false;
-    }
-    const refreshed = await reloadCurrentUser(currentUser);
-    setCurrentUser(refreshed);
-    if (refreshed.emailVerified) {
-      const pendingApp = downloadGate?.app;
-      setDownloadGate(null);
-      if (pendingApp) {
-        startVerifiedDownload(pendingApp, refreshed);
-      } else {
-        showToast('تم تأكيد بريدك الإلكتروني بنجاح.');
-      }
-      return true;
-    }
-    return false;
-  }, [currentUser, downloadGate, showToast, startVerifiedDownload]);
-
   const handleSearchChange = useCallback(
     (value: string) => {
       setSearchQuery(value);
@@ -304,7 +276,7 @@ function NazzelShell() {
     (mode: 'signin' | 'signup') => {
       showToast(
         mode === 'signup'
-          ? 'تم إنشاء حسابك — تأكد من بريدك الإلكتروني لتفعيل الحساب والتحميل.'
+          ? 'تم إنشاء حسابك — تقدر تحمّل التطبيقات دلوقتي.'
           : 'تم تسجيل الدخول بنجاح.',
       );
       navigate({ view: 'apps' });
@@ -417,8 +389,6 @@ function NazzelShell() {
             profileLoading={profileLoading}
             apps={apps}
             onProfileUpdated={setUserProfile}
-            onResendVerification={handleResendVerification}
-            onRefreshVerification={handleRefreshVerification}
             onSignOut={handleSignOut}
             onGoHome={() => navigate({ view: 'landing' })}
             onGoToLogin={() => navigate({ view: 'login' })}
@@ -433,8 +403,6 @@ function NazzelShell() {
             currentUser={currentUser}
             onAuthSuccess={handleAuthSuccess}
             onSignOut={handleSignOut}
-            onResendVerification={handleResendVerification}
-            onRefreshVerification={handleRefreshVerification}
             onGoHome={() => navigate({ view: 'landing' })}
             onBrowseApps={() => navigate({ view: 'apps' })}
           />
@@ -450,14 +418,11 @@ function NazzelShell() {
       <DownloadGateModal
         gateState={downloadGate?.state ?? null}
         appName={downloadGate?.app.nameAr}
-        userEmail={currentUser?.email ?? null}
         onClose={() => setDownloadGate(null)}
         onGoToLogin={() => {
           setDownloadGate(null);
           navigate({ view: 'login' });
         }}
-        onResendVerification={handleResendVerification}
-        onRefreshVerification={handleRefreshVerification}
       />
 
       {toastMessage && (

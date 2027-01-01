@@ -70,9 +70,9 @@ export function Header({
             onNavigate({ view: 'landing' });
           }}
           aria-label={`${logoText} — الصفحة الرئيسية`}
-          className="inline-flex shrink-0 items-center gap-2.5 text-xl font-bold tracking-tight text-white whitespace-nowrap rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-2xl"
+          className="inline-flex shrink-0 items-center gap-2.5 text-xl font-bold tracking-tight text-white whitespace-nowrap rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:text-2xl"
         >
-          <BrandMark size={32} inverted />
+          <img src="/logo.svg" alt="نزّل" width="36" height="36" />
           <span>{logoText}</span>
         </a>
 
@@ -97,14 +97,14 @@ export function Header({
             value={searchQuery}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="دوّر على تطبيق…"
-            className="h-11 w-full rounded-[11px] bg-white/[0.11] pr-10 pl-10 text-sm text-white placeholder:text-white/60 transition-colors focus:bg-white/[0.17] focus:outline-2 focus:outline-offset-0 focus:outline-[var(--nazzel-accent)]/60"
+            className="h-10 w-full rounded-lg bg-white/[0.11] pr-10 pl-10 text-sm text-white placeholder:text-white/60 transition-colors focus:bg-white/[0.17] focus:outline-2 focus:outline-offset-0 focus:outline-[var(--nazzel-accent)]/60"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
               aria-label="مسح البحث"
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-white/70 transition-colors hover:text-white cursor-pointer"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-white/70 transition-colors hover:text-white cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -115,7 +115,7 @@ export function Header({
           <button
             type="button"
             onClick={() => onNavigate({ view: 'add-app' })}
-            className="hidden h-10 items-center justify-center rounded-[10px] border border-white/25 bg-white/[0.06] px-3 text-xs font-semibold text-white/95 whitespace-nowrap shrink-0 transition-colors hover:bg-white/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer sm:inline-flex sm:px-4 sm:text-sm"
+            className="hidden h-10 items-center justify-center rounded-lg border border-white/25 bg-white/[0.06] px-3 text-xs font-semibold text-white/95 whitespace-nowrap shrink-0 transition-colors hover:bg-white/[0.14] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer sm:inline-flex sm:px-4 sm:text-sm"
           >
             أضف تطبيقك
           </button>
@@ -126,7 +126,7 @@ export function Header({
                 type="button"
                 onClick={() => onNavigate({ view: 'account' })}
                 title={userEmail}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-white/20 bg-white/[0.1] px-3 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-white/[0.18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer sm:px-3.5 sm:text-sm"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-white/20 bg-white/[0.1] px-3 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-white/[0.18] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer sm:px-3.5 sm:text-sm"
               >
                 <User className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>حسابي</span>
@@ -134,7 +134,7 @@ export function Header({
               <span
                 title={userEmail}
                 dir="ltr"
-                className="hidden max-w-[170px] truncate rounded-[9px] bg-white/[0.08] px-2.5 py-1.5 text-xs font-medium text-white/90 lg:inline-block"
+                className="hidden max-w-[170px] truncate rounded-lg bg-white/[0.08] px-2.5 py-1.5 text-xs font-medium text-white/90 lg:inline-block"
               >
                 {userEmail}
               </span>
@@ -142,7 +142,7 @@ export function Header({
                 type="button"
                 onClick={onSignOut}
                 aria-label="تسجيل الخروج"
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] bg-nazzel-green px-3 text-xs font-semibold text-nazzel-on-primary whitespace-nowrap shrink-0 transition-colors hover:bg-nazzel-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer sm:px-4 sm:text-sm"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-white/30 bg-transparent px-3 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer sm:px-4 sm:text-sm"
               >
                 <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>خروج</span>
@@ -152,7 +152,7 @@ export function Header({
             <button
               type="button"
               onClick={() => onNavigate({ view: 'login' })}
-              className="inline-flex h-10 items-center justify-center rounded-[10px] bg-nazzel-green px-3.5 text-xs font-semibold text-nazzel-on-primary whitespace-nowrap shrink-0 transition-colors hover:bg-nazzel-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer sm:h-10 sm:px-5 sm:text-sm"
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-white/30 bg-transparent px-3.5 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer sm:px-5 sm:text-sm"
             >
               دخول
             </button>
@@ -182,14 +182,14 @@ export function Header({
             value={searchQuery}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="دوّر على تطبيق…"
-            className="h-9 w-full rounded-[10px] bg-white/[0.12] pr-9 pl-9 text-sm text-white placeholder:text-nazzel-on-primary/65 focus:bg-white/[0.18] focus:outline-none"
+            className="h-10 w-full rounded-lg bg-white/[0.12] pr-9 pl-9 text-sm text-white placeholder:text-nazzel-on-primary/65 focus:bg-white/[0.18] focus:outline-none"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
               aria-label="مسح البحث"
-              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-white/70 hover:text-white cursor-pointer"
+              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-white/70 hover:text-white cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

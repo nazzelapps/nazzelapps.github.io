@@ -122,7 +122,7 @@ export function Footer({
                   event.preventDefault();
                   onNavigate({ view: 'contact' });
                 }}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-[10px] border border-white/25 bg-white/[0.08] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/[0.16]"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-white/25 bg-white/[0.08] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/[0.16]"
               >
                 <MessageSquare className="h-4 w-4 text-[var(--nazzel-accent)]" aria-hidden="true" />
                 <span>تواصل مع الإدارة</span>
@@ -132,7 +132,7 @@ export function Footer({
         </div>
 
         <div className="mt-10 border-t border-white/10 pt-6 text-center text-xs text-white/60">
-          © 2026 {logoText} — منصة تطبيقات عربية. جميع الحقوق محفوظة.
+          © {new Date().getFullYear()} {logoText} — منصة تطبيقات عربية. جميع الحقوق محفوظة.
         </div>
       </div>
     </footer>

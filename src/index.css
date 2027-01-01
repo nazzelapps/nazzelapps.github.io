@@ -168,24 +168,6 @@
   }
 }
 
-@keyframes nazzelFloat {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-9px);
-  }
-}
-
-@keyframes nazzelFloatSlow {
-  0%, 100% {
-    transform: translateY(0) translateX(0);
-  }
-  50% {
-    transform: translateY(-6px) translateX(4px);
-  }
-}
-
 @keyframes nazzelKenBurns {
   0% {
     transform: scale(1.0);
@@ -195,17 +177,6 @@
   }
   100% {
     transform: scale(1.0);
-  }
-}
-
-@keyframes nazzelAura {
-  0%, 100% {
-    opacity: 0.55;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    opacity: 0.85;
-    transform: translate3d(-18px, 12px, 0) scale(1.08);
   }
 }
 
@@ -262,20 +233,8 @@
   animation: nazzelFadeUp 580ms cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
 }
 
-.nazzel-float {
-  animation: nazzelFloat 5.6s ease-in-out infinite;
-}
-
-.nazzel-float-slow {
-  animation: nazzelFloatSlow 7s ease-in-out infinite;
-}
-
 .nazzel-kenburns {
   animation: nazzelKenBurns 24s ease-in-out infinite;
-}
-
-.nazzel-aura {
-  animation: nazzelAura 11s ease-in-out infinite;
 }
 
 .nazzel-card-swap {
@@ -302,7 +261,7 @@
   background-color: var(--nazzel-card);
   border: 1px solid var(--nazzel-border);
   color: var(--nazzel-text);
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
   transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -399,10 +358,7 @@
   .nazzel-enter,
   .nazzel-enter-delay-1,
   .nazzel-enter-delay-2,
-  .nazzel-float,
-  .nazzel-float-slow,
   .nazzel-kenburns,
-  .nazzel-aura,
   .nazzel-card-swap,
   .nazzel-marquee-track,
   .nazzel-step-item,

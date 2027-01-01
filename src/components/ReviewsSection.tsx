@@ -7,6 +7,7 @@ import {
   subscribeToAppReviews,
 } from '../services/reviewsService';
 import type { AppEntry, AppReview, UserProfile } from '../types/app';
+import { formatArabicDisplayName } from '../utils/apps';
 import {
   buildRatingSummary,
   computeSentimentBreakdown,
@@ -39,15 +40,11 @@ function resolveDisplayName(
 ): string {
   const fromProfile = userProfile?.displayName?.trim();
   if (fromProfile) {
-    return fromProfile;
+    return formatArabicDisplayName(fromProfile, 'مستخدم نزّل');
   }
   const fromUser = currentUser?.displayName?.trim();
   if (fromUser) {
-    return fromUser;
-  }
-  const email = currentUser?.email?.trim();
-  if (email) {
-    return email.split('@')[0];
+    return formatArabicDisplayName(fromUser, 'مستخدم نزّل');
   }
   return 'مستخدم نزّل';
 }
@@ -213,31 +210,31 @@ export function ReviewsSection({
       className="mt-7 border-t border-nazzel-border pt-6"
       aria-labelledby="nazzel-reviews-title"
     >
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
           id="nazzel-reviews-title"
-          className="text-lg font-bold text-nazzel-text"
+          className="text-xl font-bold text-nazzel-text"
         >
           التقييمات
         </h2>
 
         {summary.count > 0 ? (
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-2xl font-extrabold leading-none text-nazzel-text tabular-nums">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-base font-bold leading-none text-nazzel-text tabular-nums">
               {formatRatingAverage(summary.average)}
             </span>
-            <div className="flex flex-col gap-0.5">
-              <StarRating value={summary.average} size="md" />
-              <span className="text-[12px] font-normal text-nazzel-muted">
-                {formatReviewCount(summary.count)}
-              </span>
-            </div>
-            <span className="rounded-full bg-nazzel-green-soft px-2.5 py-1 text-[11px] font-bold text-nazzel-green tabular-nums">
-              {formatPositivePercent(sentimentBreakdown.positivePercent)}
+            <StarRating value={summary.average} size="sm" />
+            <span className="text-xs font-normal text-nazzel-muted">
+              ({formatReviewCount(summary.count)})
             </span>
+            {summary.count > 1 && (
+              <span className="rounded-lg bg-nazzel-green-soft px-2 py-0.5 text-xs font-bold text-nazzel-text tabular-nums">
+                {formatPositivePercent(sentimentBreakdown.positivePercent)}
+              </span>
+            )}
           </div>
         ) : (
-          <span className="text-[13px] font-normal text-nazzel-muted">
+          <span className="text-xs font-normal text-nazzel-muted">
             لا تقييمات بعد
           </span>
         )}
@@ -246,14 +243,14 @@ export function ReviewsSection({
       {currentUser ? (
         <form
           onSubmit={handleSubmit}
-          className="mt-4 rounded-[14px] border border-nazzel-border bg-nazzel-bg/70 p-4 sm:p-5"
+          className="mt-4 rounded-xl border border-nazzel-border bg-nazzel-bg/70 p-4 sm:p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-sm font-bold text-nazzel-text">
                 {myReview ? 'عدّل تقييمك' : 'قيّم التطبيق'}
               </p>
-              <p className="mt-0.5 text-[12px] font-normal text-nazzel-muted">
+              <p className="mt-0.5 text-xs font-normal text-nazzel-muted">
                 تقييمك هيظهر باسمك: {displayName}
               </p>
             </div>
@@ -270,7 +267,7 @@ export function ReviewsSection({
 
           <label
             htmlFor="nazzel-review-text"
-            className="mt-4 block text-[13px] font-semibold text-nazzel-text"
+            className="mt-4 block text-xs font-semibold text-nazzel-text"
           >
             رأيك في التطبيق (اختياري)
           </label>
@@ -285,14 +282,14 @@ export function ReviewsSection({
             maxLength={REVIEW_TEXT_MAX}
             disabled={submitting}
             placeholder="اكتب تجربتك مع التطبيق في سطرين…"
-            className="mt-1.5 w-full resize-y rounded-[11px] border border-nazzel-border bg-nazzel-card px-3.5 py-2.5 text-right text-sm leading-relaxed text-nazzel-text placeholder:text-nazzel-muted/75 transition-colors focus:border-nazzel-green focus:outline-none focus:ring-2 focus:ring-nazzel-green/20 disabled:opacity-60"
+            className="mt-1.5 w-full resize-y rounded-lg border border-nazzel-border bg-nazzel-card px-3.5 py-2.5 text-right text-sm leading-relaxed text-nazzel-text placeholder:text-nazzel-muted/75 transition-colors focus:border-nazzel-green focus:outline-none focus:ring-2 focus:ring-nazzel-green/20 disabled:opacity-60"
           />
           <div className="mt-1 flex items-center justify-between gap-3">
-            <span className="text-[11px] font-normal text-nazzel-muted tabular-nums">
+            <span className="text-xs font-normal text-nazzel-muted tabular-nums">
               {draftText.length} / {REVIEW_TEXT_MAX}
             </span>
             {myReview && (
-              <span className="text-[11px] font-normal text-nazzel-muted">
+              <span className="text-xs font-normal text-nazzel-muted">
                 آخر تعديل: {formatReviewDate(myReview.updatedAt ?? myReview.createdAt)}
               </span>
             )}
@@ -302,7 +299,7 @@ export function ReviewsSection({
             <button
               type="submit"
               disabled={submitting || draftRating < 1}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[10px] bg-nazzel-green px-5 py-2.5 text-sm font-bold text-nazzel-on-primary transition-colors hover:bg-nazzel-green-hover disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-nazzel-green px-5 py-2.5 text-sm font-bold text-nazzel-on-primary transition-colors hover:bg-nazzel-green-hover disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -317,7 +314,7 @@ export function ReviewsSection({
                 type="button"
                 onClick={() => setConfirmingDelete(true)}
                 disabled={submitting}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-nazzel-border bg-nazzel-card px-4 py-2.5 text-sm font-semibold text-nazzel-muted transition-colors hover:text-[var(--nazzel-danger)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-nazzel-border bg-nazzel-card px-4 py-2.5 text-sm font-semibold text-nazzel-muted transition-colors hover:text-[var(--nazzel-danger)] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
                 <span>احذف تقييمي</span>
@@ -325,13 +322,13 @@ export function ReviewsSection({
             )}
 
             {myReview && confirmingDelete && (
-              <span className="inline-flex flex-wrap items-center gap-2 text-[13px] font-semibold text-nazzel-text">
+              <span className="inline-flex flex-wrap items-center gap-2 text-xs font-semibold text-nazzel-text">
                 <span>متأكد إنك عايز تحذفه؟</span>
                 <button
                   type="button"
                   onClick={() => void handleDelete()}
                   disabled={submitting}
-                  className="inline-flex min-h-[38px] items-center rounded-[9px] bg-[var(--nazzel-danger)] px-3 py-1.5 text-[13px] font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
+                  className="inline-flex min-h-[38px] items-center rounded-lg bg-[var(--nazzel-danger)] px-3 py-1.5 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60 cursor-pointer"
                 >
                   أيوه، احذف
                 </button>
@@ -339,7 +336,7 @@ export function ReviewsSection({
                   type="button"
                   onClick={() => setConfirmingDelete(false)}
                   disabled={submitting}
-                  className="inline-flex min-h-[38px] items-center rounded-[9px] border border-nazzel-border px-3 py-1.5 text-[13px] font-semibold text-nazzel-muted transition-colors hover:text-nazzel-text disabled:opacity-60 cursor-pointer"
+                  className="inline-flex min-h-[38px] items-center rounded-lg border border-nazzel-border px-3 py-1.5 text-xs font-semibold text-nazzel-muted transition-colors hover:text-nazzel-text disabled:opacity-60 cursor-pointer"
                 >
                   إلغاء
                 </button>
@@ -350,7 +347,7 @@ export function ReviewsSection({
           {status && (
             <p
               role="status"
-              className={`mt-3 text-[13px] font-semibold ${
+              className={`mt-3 text-xs font-semibold ${
                 status.tone === 'ok'
                   ? 'text-nazzel-green'
                   : 'text-[var(--nazzel-danger)]'
@@ -361,19 +358,19 @@ export function ReviewsSection({
           )}
         </form>
       ) : (
-        <div className="mt-4 flex flex-col items-start gap-3 rounded-[14px] border border-dashed border-nazzel-border-strong/70 bg-nazzel-bg/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="mt-4 flex flex-col items-start gap-3 rounded-xl border border-dashed border-nazzel-border-strong/70 bg-nazzel-bg/60 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
             <p className="text-sm font-bold text-nazzel-text">
               عايز تقيّم التطبيق؟
             </p>
-            <p className="mt-0.5 text-[13px] font-normal text-nazzel-muted">
+            <p className="mt-0.5 text-xs font-normal text-nazzel-muted">
               سجّل دخولك الأول، وتقييمك هيظهر باسمك وهتقدر تعدّله في أي وقت.
             </p>
           </div>
           <button
             type="button"
             onClick={onGoToLogin}
-            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-[10px] bg-nazzel-green px-5 py-2.5 text-sm font-bold text-nazzel-on-primary transition-colors hover:bg-nazzel-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg bg-nazzel-green px-5 py-2.5 text-sm font-bold text-nazzel-on-primary transition-colors hover:bg-nazzel-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
           >
             <LogIn className="h-4 w-4" aria-hidden="true" />
             <span>تسجيل الدخول</span>
@@ -403,17 +400,17 @@ export function ReviewsSection({
                   type="button"
                   onClick={() => setSentiment(item.id)}
                   aria-pressed={active}
-                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] border px-3.5 py-1.5 text-[13px] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green ${
+                  className={`inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green ${
                     active
-                      ? 'border-transparent bg-nazzel-green text-nazzel-on-primary'
+                      ? 'border-transparent bg-nazzel-header text-nazzel-header-text'
                       : 'border-nazzel-border bg-nazzel-card text-nazzel-muted hover:bg-nazzel-green-soft hover:text-nazzel-text'
                   }`}
                 >
                   <span>{item.label}</span>
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                    className={`rounded-lg px-1.5 py-0.5 text-xs font-bold tabular-nums ${
                       active
-                        ? 'bg-black/15 text-nazzel-on-primary'
+                        ? 'bg-white/15 text-nazzel-header-text'
                         : 'bg-nazzel-green-soft text-nazzel-text'
                     }`}
                   >
@@ -425,7 +422,7 @@ export function ReviewsSection({
           </div>
 
           {isOwnReviewPinned && (
-            <p className="text-[11px] font-normal text-nazzel-muted">
+            <p className="text-xs font-normal text-nazzel-muted">
               تقييمك ظاهر في القائمة على طول، حتى لو مش داخل في التصفية الحالية.
             </p>
           )}
@@ -438,20 +435,20 @@ export function ReviewsSection({
             {[0, 1].map((item) => (
               <div
                 key={item}
-                className="h-[86px] w-full animate-pulse rounded-[12px] bg-nazzel-green-soft/60"
+                className="h-[86px] w-full animate-pulse rounded-xl bg-nazzel-green-soft/60"
               />
             ))}
           </div>
         )}
 
         {!loading && loadError && (
-          <p className="rounded-[12px] border border-nazzel-border bg-nazzel-bg/70 px-4 py-3 text-[13px] font-semibold text-nazzel-muted">
+          <p className="rounded-xl border border-nazzel-border bg-nazzel-bg/70 px-4 py-3 text-xs font-semibold text-nazzel-muted">
             تعذّر تحميل التقييمات دلوقتي. حدّث الصفحة وجرّب تاني.
           </p>
         )}
 
         {!loading && !loadError && reviews.length === 0 && (
-          <div className="rounded-[12px] border border-nazzel-border bg-nazzel-bg/60 px-4 py-6 text-center">
+          <div className="rounded-xl border border-nazzel-border bg-nazzel-bg/60 px-4 py-6 text-center">
             <MessageSquare
               className="mx-auto h-7 w-7 text-nazzel-muted"
               aria-hidden="true"
@@ -459,14 +456,14 @@ export function ReviewsSection({
             <p className="mt-2 text-sm font-semibold text-nazzel-text">
               لسه مفيش تقييمات على التطبيق ده
             </p>
-            <p className="mt-1 text-[13px] font-normal text-nazzel-muted">
+            <p className="mt-1 text-xs font-normal text-nazzel-muted">
               كن أول واحد يشارك رأيه.
             </p>
           </div>
         )}
 
         {!loading && !loadError && reviews.length > 0 && visibleReviews.length === 0 && (
-          <p className="rounded-[12px] border border-nazzel-border bg-nazzel-bg/60 px-4 py-5 text-center text-[13px] font-semibold text-nazzel-muted">
+          <p className="rounded-xl border border-nazzel-border bg-nazzel-bg/60 px-4 py-5 text-center text-xs font-semibold text-nazzel-muted">
             مفيش تقييمات في القسم ده لسه.
           </p>
         )}
@@ -475,10 +472,14 @@ export function ReviewsSection({
           <ul className="space-y-3">
             {visibleReviews.map((review) => {
               const isOwn = review.userId === currentUser?.uid;
+              const reviewerName = formatArabicDisplayName(
+                review.userName,
+                'مستخدم نزّل',
+              );
               return (
                 <li
                   key={review.id}
-                  className="rounded-[12px] border border-nazzel-border bg-nazzel-card p-4"
+                  className="rounded-xl border border-nazzel-border bg-nazzel-card p-4"
                 >
                   <div className="flex items-start gap-3">
                     {review.userPhotoUrl ? (
@@ -493,21 +494,21 @@ export function ReviewsSection({
                         aria-hidden="true"
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-nazzel-green-soft text-sm font-bold text-nazzel-green"
                       >
-                        {getInitial(review.userName)}
+                        {getInitial(reviewerName)}
                       </span>
                     )}
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="text-sm font-bold text-nazzel-text">
-                          {review.userName}
+                          {reviewerName}
                         </span>
                         {isOwn && (
-                          <span className="rounded-full bg-nazzel-green-soft px-2 py-0.5 text-[10px] font-bold text-nazzel-green">
+                          <span className="rounded-lg bg-nazzel-green-soft px-2 py-0.5 text-xs font-bold text-nazzel-text">
                             تقييمك
                           </span>
                         )}
-                        <span className="text-[11px] font-normal text-nazzel-muted">
+                        <span className="text-xs font-normal text-nazzel-muted">
                           {formatReviewDate(review.createdAt)}
                         </span>
                       </div>
@@ -520,7 +521,7 @@ export function ReviewsSection({
                       />
 
                       {review.text && (
-                        <p className="mt-2 whitespace-pre-line break-words text-[14px] leading-relaxed text-nazzel-text">
+                        <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-nazzel-text">
                           {review.text}
                         </p>
                       )}

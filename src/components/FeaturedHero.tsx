@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Download } from 'lucide-react';
 import type { AppEntry, RatingSummaryMap, StatsMap } from '../types/app';
 import {
-  formatDownloadsCount,
+  formatDownloadsLabel,
   formatPlatforms,
   formatSizeMb,
 } from '../utils/apps';
@@ -93,7 +93,7 @@ export function FeaturedHero({
               <p className="text-xs font-semibold text-white/90">
                 تطبيق مميز · {app.category}
               </p>
-              <h1 className="mt-2 text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-tight text-white">
+              <h1 className="mt-2 text-2xl font-bold leading-tight text-white">
                 {app.nameAr}
               </h1>
               <p className="mt-2 line-clamp-2 max-w-[60ch] text-sm leading-relaxed text-white/90 sm:text-base">
@@ -121,7 +121,7 @@ export function FeaturedHero({
                 <span aria-hidden="true" className="text-white/50">
                   ·
                 </span>
-                <span>{formatDownloadsCount(stats?.[app.id]?.downloads ?? 0)} تحميل</span>
+                <span>{formatDownloadsLabel(stats?.[app.id]?.downloads ?? 0)}</span>
                 <span aria-hidden="true" className="text-white/50">
                   ·
                 </span>
@@ -138,10 +138,10 @@ export function FeaturedHero({
             <button
               type="button"
               onClick={() => onDownload(app)}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-bold text-[#0B1528] transition-colors duration-200 hover:bg-white/95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer whitespace-nowrap sm:text-base"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-nazzel-accent px-6 py-3 text-base font-bold text-[#0B1528] transition-colors duration-200 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer whitespace-nowrap"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              <span>حمّل الآن</span>
+              <span>تحميل</span>
             </button>
 
             <button

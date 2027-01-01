@@ -148,6 +148,52 @@ export function formatDownloadsCount(count: number): string {
   return Math.floor(count).toLocaleString('en-US');
 }
 
+export function formatDownloadsLabel(count: number): string {
+  if (!Number.isFinite(count) || count <= 0) {
+    return 'جديد';
+  }
+  const n = Math.floor(count);
+  if (n === 1) {
+    return 'تحميل واحد';
+  }
+  if (n === 2) {
+    return 'تحميلان';
+  }
+  if (n <= 10) {
+    return `${n} تحميلات`;
+  }
+  return `${formatDownloadsCount(n)} تحميل`;
+}
+
+export function formatVisitsLabel(count: number): string | null {
+  if (!Number.isFinite(count) || count <= 0) {
+    return null;
+  }
+  const n = Math.floor(count);
+  if (n === 1) {
+    return 'زيارة واحدة';
+  }
+  if (n === 2) {
+    return 'زيارتان';
+  }
+  if (n <= 10) {
+    return `${n} زيارات`;
+  }
+  return `${formatDownloadsCount(n)} زيارة`;
+}
+
+export function formatArabicDisplayName(value: string, fallback: string): string {
+  const trimmed = value.trim();
+  if (!trimmed || !/[\u0600-\u06FF]/.test(trimmed)) {
+    return fallback;
+  }
+  return trimmed;
+}
+
+export function stripFeatureNumbering(feature: string): string {
+  return feature.replace(/^\s*[\d\u0660-\u0669]+\s*[.\-–—):]\s*/, '').trim();
+}
+
 export function formatRating(rating: number): string {
   if (!Number.isFinite(rating) || rating <= 0) {
     return '4.5';

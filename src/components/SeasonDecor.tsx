@@ -170,26 +170,15 @@ const WINTER_STYLES = `
 }
 
 /* لمسة شتوية على الصفحة كلها — الموسم ده بس */
+:root[data-season="newyear"] main {
+  position: relative;
+  z-index: 1;
+}
+
 :root[data-season="newyear"] .nazzel-card,
 :root[data-season="newyear"] .nazzel-hero-banner {
   position: relative;
   border-color: color-mix(in srgb, #ffffff 18%, var(--nazzel-border));
-}
-
-:root[data-season="newyear"] .nazzel-card::before,
-:root[data-season="newyear"] .nazzel-hero-banner::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 8px;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    radial-gradient(70% 130% at 14% 0%, rgba(255, 255, 255, 0.5) 0%, transparent 70%),
-    radial-gradient(60% 130% at 46% 0%, rgba(255, 255, 255, 0.38) 0%, transparent 68%),
-    radial-gradient(70% 130% at 82% 0%, rgba(255, 255, 255, 0.46) 0%, transparent 70%);
-  opacity: 0.85;
 }
 
 :root[data-season="newyear"] .nazzel-hero-cta,
@@ -240,13 +229,6 @@ const WINTER_STYLES = `
     transparent 100%
   );
 }
-
-:root[data-season="newyear"] h1,
-:root[data-season="newyear"] h2 {
-  text-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.07),
-    0 12px 34px color-mix(in srgb, var(--nazzel-accent) 16%, transparent);
-}
 `;
 
 function SkierMark({ id }: { id: string }) {
@@ -292,14 +274,38 @@ function SkierMark({ id }: { id: string }) {
   );
 }
 
+function isLandingPageRoute(): boolean {
+  if (typeof window === 'undefined') {
+    return true;
+  }
+  const hash = window.location.hash.replace(/^#/, '').trim();
+  if (hash.startsWith('/')) {
+    return hash === '/';
+  }
+  return window.location.pathname === '/' || window.location.pathname === '';
+}
+
+function toArabicDigits(value: number): string {
+  return String(value).replace(/\d/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
+}
+
 function SnowLayer({ dim }: { dim: boolean }) {
   const [scrolled, setScrolled] = useState(false);
+  const [onLanding, setOnLanding] = useState(isLandingPageRoute);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
+    const onRouteChange = () => setOnLanding(isLandingPageRoute());
     onScroll();
+    onRouteChange();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('hashchange', onRouteChange);
+    window.addEventListener('popstate', onRouteChange);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('hashchange', onRouteChange);
+      window.removeEventListener('popstate', onRouteChange);
+    };
   }, []);
 
   return (
@@ -322,25 +328,27 @@ function SnowLayer({ dim }: { dim: boolean }) {
         />
       ))}
 
-      <div className="nazzel-snow-skiers" data-dim={dim || scrolled ? 'true' : 'false'}>
-        {SKIERS.map((skier, index) => (
-          <span
-            key={index}
-            className="nazzel-ski"
-            style={
-              {
-                '--sk-top': skier.top,
-                '--sk-w': `${skier.width}px`,
-                '--sk-dur': `${skier.duration}s`,
-                '--sk-delay': `${skier.delay}s`,
-                '--sk-static': `${12 + index * 26}vw`,
-              } as CSSProperties
-            }
-          >
-            <SkierMark id={`nzSkierTrail${index}`} />
-          </span>
-        ))}
-      </div>
+      {onLanding && (
+        <div className="nazzel-snow-skiers" data-dim={dim || scrolled ? 'true' : 'false'}>
+          {SKIERS.map((skier, index) => (
+            <span
+              key={index}
+              className="nazzel-ski"
+              style={
+                {
+                  '--sk-top': skier.top,
+                  '--sk-w': `${skier.width}px`,
+                  '--sk-dur': `${skier.duration}s`,
+                  '--sk-delay': `${skier.delay}s`,
+                  '--sk-static': `${12 + index * 26}vw`,
+                } as CSSProperties
+              }
+            >
+              <SkierMark id={`nzSkierTrail${index}`} />
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -348,6 +356,10 @@ function SnowLayer({ dim }: { dim: boolean }) {
 const NEW_YEAR_STYLES = `
 .nazzel-season-decor.nazzel-season-decor--newyear {
   opacity: 1;
+  z-index: 0;
+}
+
+.nazzel-season-decor.nazzel-season-decor--newyear-intro {
   z-index: 35;
 }
 
@@ -2187,7 +2199,11 @@ export function SeasonDecor({ season, seasonYear }: SeasonDecorProps) {
       aria-hidden="true"
       data-season={season}
       data-season-year={activeYear === null ? undefined : String(activeYear)}
-      className={`nazzel-season-decor${isNewYear ? ' nazzel-season-decor--newyear' : ''}${
+      className={`nazzel-season-decor${
+        isNewYear
+          ? ` nazzel-season-decor--newyear${showStage && phase !== 'done' ? ' nazzel-season-decor--newyear-intro' : ''}`
+          : ''
+      }${
         isSimpleSeason ? ` nazzel-season-decor--${season}` : ''
       }`}
     >
@@ -2271,9 +2287,9 @@ export function SeasonDecor({ season, seasonYear }: SeasonDecorProps) {
             )}
 
             {phase !== 'idle' && (
-              <div className="nazzel-ny-badge" dir="ltr">
+              <div className="nazzel-ny-badge" dir="rtl">
                 <span className="nazzel-ny-badge-dot" />
-                <span>{year}</span>
+                <span>{toArabicDigits(year)}</span>
               </div>
             )}
           </div>

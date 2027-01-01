@@ -2,7 +2,8 @@ import { Download } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import type { AppEntry, AppRatingSummary, AppStats } from '../types/app';
 import {
-  formatDownloadsCount,
+  formatArabicDisplayName,
+  formatDownloadsLabel,
   formatPlatforms,
   formatSizeMb,
 } from '../utils/apps';
@@ -59,9 +60,9 @@ export function AppCard({
             <button
               type="button"
               onClick={() => onSelect(app.id)}
-              className="rounded-sm text-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
+              className="rounded-lg text-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
             >
-              <h2 className="text-lg font-bold leading-snug text-nazzel-text transition-colors hover:text-nazzel-green">
+              <h2 className="text-base font-bold leading-snug text-nazzel-text transition-colors hover:text-nazzel-green">
                 {app.nameAr}
               </h2>
             </button>
@@ -71,7 +72,7 @@ export function AppCard({
           </div>
 
           <p className="mt-1 truncate text-xs font-normal text-nazzel-muted">
-            {app.developerName}
+            {formatArabicDisplayName(app.developerName, 'مطوّر عربي')}
           </p>
 
           <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-nazzel-text tabular-nums">
@@ -105,7 +106,7 @@ export function AppCard({
         <span aria-hidden="true" className="text-nazzel-muted">
           ·
         </span>
-        <span>{formatDownloadsCount(stats?.downloads ?? 0)} تحميل</span>
+        <span>{formatDownloadsLabel(stats?.downloads ?? 0)}</span>
         <span aria-hidden="true" className="text-nazzel-muted">
           ·
         </span>
@@ -117,7 +118,7 @@ export function AppCard({
           type="button"
           onClick={() => onDownload(app)}
           aria-label={`تحميل ${app.nameAr}`}
-          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-nazzel-green/35 bg-nazzel-green-soft px-4 py-2 text-sm font-semibold text-nazzel-text whitespace-nowrap transition-colors duration-200 hover:border-transparent hover:bg-nazzel-green hover:text-nazzel-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-transparent bg-nazzel-green px-4 py-2 text-sm font-bold text-nazzel-on-primary whitespace-nowrap transition-colors duration-200 hover:bg-nazzel-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
         >
           <Download className="h-4 w-4" aria-hidden="true" />
           <span>تحميل</span>

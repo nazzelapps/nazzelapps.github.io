@@ -21,14 +21,18 @@ export function StatsBar({ stats, site }: StatsBarProps) {
       value: formatDownloadsCount(appsCount),
       icon: AppWindow,
     },
-    {
-      label: 'زيارات الموقع',
-      value: formatDownloadsCount(totalVisits),
-      icon: Eye,
-    },
+    ...(site.visits > 0
+      ? [
+          {
+            label: 'زيارات الموقع',
+            value: formatDownloadsCount(totalVisits),
+            icon: Eye,
+          },
+        ]
+      : []),
     {
       label: 'إجمالي التحميلات',
-      value: formatDownloadsCount(totalDownloads),
+      value: site.downloads > 0 ? formatDownloadsCount(totalDownloads) : 'جديد',
       icon: Download,
     },
     {
@@ -38,15 +42,24 @@ export function StatsBar({ stats, site }: StatsBarProps) {
     },
   ];
 
+  const isThree = items.length === 3;
+
   return (
     <section
       aria-label="أرقام المنصة"
-      className="nazzel-card grid grid-cols-2 overflow-hidden sm:grid-cols-4"
+      className={`nazzel-card grid overflow-hidden ${
+        isThree ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'
+      }`}
     >
       {items.map((item, index) => {
         const Icon = item.icon;
-        const borderClass =
-          index === 0
+        const borderClass = isThree
+          ? index === 0
+            ? 'border-b border-nazzel-border sm:border-b-0'
+            : index === 1
+              ? 'border-b border-nazzel-border sm:border-b-0 sm:border-r'
+              : 'sm:border-r sm:border-nazzel-border'
+          : index === 0
             ? 'border-b border-nazzel-border sm:border-b-0'
             : index === 1
               ? 'border-b border-r border-nazzel-border sm:border-b-0'

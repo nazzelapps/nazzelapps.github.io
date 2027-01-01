@@ -31,12 +31,12 @@ export function AppIcon({
 
   const boxClasses =
     size === 'xl'
-      ? 'h-20 w-20 sm:h-24 sm:w-24 rounded-xl text-4xl sm:text-[42px]'
+      ? 'h-20 w-20 sm:h-24 sm:w-24 rounded-xl text-2xl'
       : size === 'lg'
-        ? 'h-20 w-20 rounded-xl text-3xl'
+        ? 'h-20 w-20 rounded-xl text-2xl'
         : size === 'card'
-          ? 'h-16 w-16 rounded-xl text-[26px]'
-          : 'h-14 w-14 rounded-lg text-2xl';
+          ? 'h-16 w-16 rounded-xl text-2xl'
+          : 'h-14 w-14 rounded-lg text-xl';
 
   if (canShowImage) {
     return (

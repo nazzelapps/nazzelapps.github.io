@@ -887,7 +887,8 @@ const SHARED_SEASON_STYLES = `
   transition: opacity 700ms ease, visibility 700ms ease;
 }
 
-.nazzel-sz[data-phase="done"] .nazzel-sz-stage {
+.nazzel-sz[data-phase="done"] .nazzel-sz-stage,
+.nazzel-sz[data-phase="idle"] .nazzel-sz-stage {
   opacity: 0;
   visibility: hidden;
 }
@@ -1589,35 +1590,74 @@ const EID_ADHA_STYLES = `
 .nazzel-ea-figure {
   position: relative;
   z-index: 3;
-  width: clamp(150px, 24vw, 250px);
-  animation: eaFloat 4.6s ease-in-out infinite alternate;
+  width: clamp(180px, 27vw, 300px);
+  animation: eaFloat 6.8s ease-in-out infinite alternate;
 }
 
 .nazzel-ea-figure svg {
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--nazzel-primary) 26%, transparent));
+  overflow: visible;
+  filter: drop-shadow(0 20px 34px color-mix(in srgb, var(--nazzel-primary) 22%, transparent));
 }
 
-.nazzel-ea-wool {
-  fill: color-mix(in srgb, var(--nazzel-card) 82%, #ffffff);
+.nazzel-ea-wl { stop-color: #fffefb; }
+.nazzel-ea-wm { stop-color: #fbf4e7; }
+.nazzel-ea-wd { stop-color: #e2d4bc; }
+.nazzel-ea-fl { stop-color: #f8eddd; }
+.nazzel-ea-fm { stop-color: #ecd8c0; }
+.nazzel-ea-fd { stop-color: #d2b28f; }
+.nazzel-ea-ml { stop-color: #eeddc7; }
+.nazzel-ea-md { stop-color: #cfae8b; }
+.nazzel-ea-lg1 { stop-color: #d6c3a9; }
+.nazzel-ea-lg2 { stop-color: #f7eee0; }
+.nazzel-ea-lg3 { stop-color: #c3ae92; }
+.nazzel-ea-g1 { stop-color: var(--nazzel-primary); stop-opacity: 0.3; }
+.nazzel-ea-g2 { stop-color: var(--nazzel-primary); stop-opacity: 0; }
+
+.nazzel-ea-curl {
+  fill: none;
+  stroke: #c3b096;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.26;
 }
 
-.nazzel-ea-face {
-  fill: color-mix(in srgb, var(--nazzel-accent) 20%, #ffffff);
+.nazzel-ea-lock {
+  fill: none;
+  stroke: #cbb89c;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0.32;
 }
 
-.nazzel-ea-leg {
-  fill: color-mix(in srgb, var(--nazzel-primary) 52%, var(--nazzel-card));
+.nazzel-ea-gloss { fill: url(#nzEaGlossG); }
+.nazzel-ea-shade { fill: url(#nzEaShadeG); }
+.nazzel-ea-eye { fill: #32271f; }
+.nazzel-ea-hoof { fill: #4b3d32; }
+.nazzel-ea-hoof-hi { fill: #7d6753; opacity: 0.5; }
+.nazzel-ea-ear-inner { fill: #d3ad8e; opacity: 0.8; }
+.nazzel-ea-leg-far { opacity: 0.7; }
+.nazzel-ea-ground { fill: url(#nzEaGroundG); }
+.nazzel-ea-contact { fill: var(--nazzel-primary); opacity: 0.16; }
+
+.nazzel-ea-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: eaBreathe 5.8s ease-in-out infinite;
 }
 
-.nazzel-ea-eye {
-  fill: color-mix(in srgb, var(--nazzel-primary) 72%, #000000);
+.nazzel-ea-head {
+  transform-box: fill-box;
+  transform-origin: 22% 88%;
+  animation: eaHeadBob 5.8s ease-in-out infinite;
 }
 
-.nazzel-ea-shadow {
-  fill: color-mix(in srgb, var(--nazzel-bg) 55%, transparent);
+.nazzel-ea-ear-near {
+  transform-box: fill-box;
+  transform-origin: 92% 62%;
+  animation: eaEarTwitch 7.6s ease-in-out infinite;
 }
 
 .nazzel-ea-halo {
@@ -1630,7 +1670,7 @@ const EID_ADHA_STYLES = `
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    color-mix(in srgb, var(--nazzel-accent) 26%, transparent) 0%,
+    color-mix(in srgb, var(--nazzel-accent) 22%, transparent) 0%,
     transparent 66%
   );
   animation: eaHalo 5s ease-in-out infinite alternate;
@@ -1638,7 +1678,7 @@ const EID_ADHA_STYLES = `
 
 @media (max-width: 640px) {
   .nazzel-ea-figure {
-    width: clamp(120px, 40vw, 170px);
+    width: clamp(150px, 46vw, 210px);
   }
 }
 
@@ -1651,58 +1691,298 @@ const EID_ADHA_STYLES = `
   }
 }
 
+@keyframes eaBreathe {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.02);
+  }
+}
+
+@keyframes eaHeadBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(1.8px);
+  }
+}
+
+@keyframes eaEarTwitch {
+  0%, 70%, 100% {
+    transform: rotate(0deg);
+  }
+  76% {
+    transform: rotate(-8deg);
+  }
+  82% {
+    transform: rotate(3deg);
+  }
+  88% {
+    transform: rotate(0deg);
+  }
+}
+
 @keyframes eaHalo {
   from {
-    opacity: 0.45;
+    opacity: 0.4;
     transform: translate(-50%, -50%) scale(0.94);
   }
   to {
-    opacity: 0.8;
+    opacity: 0.75;
     transform: translate(-50%, -50%) scale(1.06);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .nazzel-ea-figure,
-  .nazzel-ea-halo {
+  .nazzel-ea-halo,
+  .nazzel-ea-body,
+  .nazzel-ea-head,
+  .nazzel-ea-ear-near {
     animation: none;
   }
 }
 `;
 
 function SheepMark() {
+  const body =
+    'M108 60.8A24.2 24.2 0 0 1 135.5 66.6A16.3 16.3 0 0 1 153.8 79.8A16.5 16.5 0 0 1 167.3 95.4A13.9 13.9 0 0 1 159.5 112.5A16.8 16.8 0 0 1 148.4 129.1A20.9 20.9 0 0 1 121.6 135.2A19.5 19.5 0 0 1 93.8 136.6A20 20 0 0 1 71.8 126A18.5 18.5 0 0 1 51.6 113.6A12 12 0 0 1 47 84A16 16 0 0 1 59.3 78.6A19.6 19.6 0 0 1 81 67.2A21.6 21.6 0 0 1 108 60.8Z';
+
+  const puffs: [number, number, number, number, number][] = [
+    [78, 76, 24, 19, 0.2],
+    [104, 70, 26, 18, 0.18],
+    [132, 74, 24, 18, 0.2],
+    [152, 92, 20, 17, 0.24],
+    [140, 116, 22, 16, 0.26],
+    [112, 120, 24, 16, 0.24],
+    [86, 118, 22, 15, 0.24],
+    [64, 102, 18, 15, 0.2],
+    [104, 96, 30, 20, 0.1],
+  ];
+
+  const wool: [number, number, number, number][] = [
+    [108.3, 69.5, -12, 0.65], [125.4, 72.6, 4, 0.69], [72.9, 81.3, -48, 0.66],
+    [82.5, 85.5, -45, 0.81], [99.1, 82, -10, 0.64], [108.5, 80.6, 6, 0.76],
+    [124.5, 83.7, 21, 0.72], [142.4, 84.6, 35, 0.81], [73.8, 92.9, -66, 0.87],
+    [81.2, 95.9, -83, 0.84], [100.1, 96.6, -33, 0.72], [113.6, 96.8, 38, 0.77],
+    [128.7, 99.6, 86, 0.84], [136.5, 97.6, 83, 0.95], [66.2, 108.7, -126, 0.66],
+    [80.5, 111.1, -145, 0.7], [97.1, 112, -171, 0.77], [112.4, 112.1, 180, 0.91],
+    [124.2, 108.3, 137, 0.91], [143.7, 106.2, 104, 0.7], [151.9, 108.9, 119, 0.71],
+    [87.6, 123.5, -160, 0.82], [99.4, 118.4, -158, 0.88], [115, 124.4, 170, 0.75],
+    [122.8, 123.1, 153, 0.64], [137.7, 119.3, 143, 0.64],
+  ];
+
+  const leg = (x: number) =>
+    `M${x - 7} 108C${x - 9.5} 126 ${x - 6.6} 138 ${x - 5.8} 150C${x - 5.2} 160 ${x - 4.8} 168 ${x - 4.2} 176L${x - 3.8} 184L${x + 3.8} 184L${x + 4.2} 176C${x + 4.8} 168 ${x + 5.2} 160 ${x + 5.8} 150C${x + 6.6} 138 ${x + 9.5} 126 ${x + 7} 108Z`;
+
+  const legs: { x: number; far?: boolean }[] = [
+    { x: 130, far: true },
+    { x: 70, far: true },
+    { x: 150 },
+    { x: 88 },
+  ];
+
   return (
-    <svg viewBox="0 0 220 178" aria-hidden="true" focusable="false">
-      <ellipse className="nazzel-ea-shadow" cx="112" cy="164" rx="66" ry="7" opacity="0.7" />
-      <g className="nazzel-ea-wool">
-        <ellipse cx="104" cy="104" rx="58" ry="38" />
-        <circle cx="60" cy="86" r="20" />
-        <circle cx="88" cy="72" r="22" />
-        <circle cx="118" cy="70" r="22" />
-        <circle cx="144" cy="82" r="18" />
-        <circle cx="42" cy="98" r="11" />
+    <svg viewBox="0 0 288 212" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="nzEaWoolG" gradientUnits="userSpaceOnUse" cx="84" cy="66" r="112">
+          <stop offset="0%" className="nazzel-ea-wl" />
+          <stop offset="56%" className="nazzel-ea-wm" />
+          <stop offset="100%" className="nazzel-ea-wd" />
+        </radialGradient>
+        <radialGradient id="nzEaFaceG" gradientUnits="userSpaceOnUse" cx="196" cy="70" r="72">
+          <stop offset="0%" className="nazzel-ea-fl" />
+          <stop offset="66%" className="nazzel-ea-fm" />
+          <stop offset="100%" className="nazzel-ea-fd" />
+        </radialGradient>
+        <radialGradient id="nzEaMuzzleG" cx="34%" cy="24%" r="82%">
+          <stop offset="0%" className="nazzel-ea-ml" />
+          <stop offset="100%" className="nazzel-ea-md" />
+        </radialGradient>
+        <linearGradient id="nzEaLegG" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" className="nazzel-ea-lg1" />
+          <stop offset="42%" className="nazzel-ea-lg2" />
+          <stop offset="100%" className="nazzel-ea-lg3" />
+        </linearGradient>
+        <linearGradient id="nzEaShadeG" x1="0.12" y1="0" x2="0.5" y2="1">
+          <stop offset="34%" stopColor="#cdb99a" stopOpacity="0" />
+          <stop offset="100%" stopColor="#a98f6b" stopOpacity="0.62" />
+        </linearGradient>
+        <linearGradient id="nzEaRimG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="nzEaGlossG" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.7" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="nzEaLegShadeG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#a98d6c" stopOpacity="0.32" />
+          <stop offset="100%" stopColor="#a98d6c" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="nzEaBellyG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="30%" stopColor="#bda887" stopOpacity="0" />
+          <stop offset="100%" stopColor="#bda887" stopOpacity="0.42" />
+        </linearGradient>
+        <radialGradient id="nzEaGroundG" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" className="nazzel-ea-g1" />
+          <stop offset="100%" className="nazzel-ea-g2" />
+        </radialGradient>
+        <clipPath id="nzEaBodyClip">
+          <path d={body} />
+        </clipPath>
+        <filter id="nzEaSoft" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5" />
+        </filter>
+        <path id="nzEaCurl" d="M0 0C4.6-3.4 10.2-.6 9.4 4.6C8.8 9 3.6 10 1.6 6.2" />
+        <path id="nzEaLock" d="M0 0C5.4-3.2 11.6-1.6 12.6 3.4" />
+      </defs>
+
+      <ellipse className="nazzel-ea-ground" cx="118" cy="191" rx="90" ry="12" />
+      <ellipse className="nazzel-ea-contact" cx="116" cy="188" rx="62" ry="6" />
+
+      {legs.map((l) => (
+        <g key={l.x} className={l.far ? 'nazzel-ea-leg-far' : undefined}>
+          <path d={leg(l.x)} fill="url(#nzEaLegG)" stroke="#c9b79c" strokeWidth="1" strokeOpacity="0.45" />
+          <rect x={l.x - 7} y={126} width={14} height={22} fill="url(#nzEaLegShadeG)" />
+          <rect className="nazzel-ea-hoof" x={l.x - 5.2} y={180} width={10.4} height={8.2} rx={2.8} />
+          <rect className="nazzel-ea-hoof-hi" x={l.x - 3.6} y={181.4} width={3.2} height={2.1} rx={1} />
+        </g>
+      ))}
+
+      <g className="nazzel-ea-body">
+        <path d={body} fill="url(#nzEaWoolG)" stroke="#dbcbb0" strokeWidth="1.3" strokeOpacity="0.5" />
+        <g clipPath="url(#nzEaBodyClip)">
+          <ellipse cx="108" cy="128" rx="86" ry="34" fill="url(#nzEaBellyG)" />
+          <path
+            d="M56 74C70 62 92 55 116 55C138 55 156 62 166 74"
+            fill="none"
+            stroke="url(#nzEaRimG)"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+            opacity="0.34"
+          />
+          <g filter="url(#nzEaSoft)" opacity="0.5">
+            <ellipse cx="74" cy="128" rx="14" ry="6" fill="#b09572" />
+            <ellipse cx="100" cy="134" rx="16" ry="6" fill="#b09572" />
+            <ellipse cx="128" cy="131" rx="14" ry="6" fill="#b09572" />
+            <ellipse cx="152" cy="120" rx="12" ry="6" fill="#b09572" />
+            <ellipse cx="58" cy="112" rx="10" ry="5" fill="#b09572" />
+          </g>
+          <g filter="url(#nzEaSoft)">
+            {puffs.map(([cx, cy, rx, ry, o], i) => (
+              <ellipse key={i} cx={cx} cy={cy} rx={rx} ry={ry} fill="#c9b596" opacity={o} />
+            ))}
+          </g>
+          <rect x="40" y="56" width="142" height="88" className="nazzel-ea-shade" />
+          <ellipse className="nazzel-ea-gloss" cx="84" cy="78" rx="38" ry="22" />
+          {wool.map(([x, y, r, sc], i) => (
+            <use
+              key={i}
+              href="#nzEaLock"
+              className="nazzel-ea-lock"
+              transform={`translate(${x} ${y}) rotate(${r}) scale(${sc})`}
+            />
+          ))}
+
+        </g>
       </g>
-      <rect className="nazzel-ea-leg" x="78" y="130" width="12" height="30" rx="6" />
-      <rect className="nazzel-ea-leg" x="122" y="130" width="12" height="30" rx="6" />
-      <ellipse className="nazzel-ea-face" cx="166" cy="100" rx="18" ry="21" />
-      <ellipse
-        className="nazzel-ea-face"
-        cx="180"
-        cy="90"
-        rx="8.5"
-        ry="5"
-        transform="rotate(-28 180 90)"
-      />
-      <ellipse className="nazzel-ea-face" cx="186" cy="104" rx="9" ry="7.5" />
-      <circle className="nazzel-ea-eye" cx="172" cy="95" r="2.6" />
-      <path
-        d="M188 110c2 2 4 2 6 0"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        opacity="0.45"
-      />
+
+
+      <g className="nazzel-ea-head">
+        <g transform="translate(210 66) rotate(-34)" opacity="0.8">
+          <ellipse rx="13" ry="5.8" fill="url(#nzEaFaceG)" />
+          <ellipse rx="8.6" ry="3" className="nazzel-ea-ear-inner" />
+        </g>
+
+        <path
+          d="M150 74C164 60 182 58 194 68C200 74 199 88 190 98C179 110 160 110 148 98Z"
+          fill="url(#nzEaWoolG)"
+          stroke="#dbcbb0"
+          strokeWidth="1.2"
+          strokeOpacity="0.45"
+        />
+
+        <path
+          d="M198 64C209 62 220 68 226 79C231 87 234 94 231 100C228 107 219 111 210 109C199 107 190 101 187 92C183 82 188 68 198 64Z"
+          fill="url(#nzEaFaceG)"
+          stroke="#c8ab8d"
+          strokeWidth="1.1"
+          strokeOpacity="0.45"
+        />
+
+        <ellipse cx="207" cy="107" rx="19" ry="7" fill="#c19d78" opacity="0.4" filter="url(#nzEaSoft)" />
+
+        <ellipse
+          cx="224"
+          cy="99"
+          rx="12"
+          ry="9.2"
+          transform="rotate(18 224 99)"
+          fill="url(#nzEaMuzzleG)"
+          stroke="#c8ab8d"
+          strokeWidth="1"
+          strokeOpacity="0.35"
+        />
+
+        <ellipse cx="211" cy="97" rx="14" ry="9.5" fill="#c8a37f" opacity="0.2" />
+        <ellipse cx="202" cy="77" rx="11" ry="6.5" fill="#ffffff" opacity="0.22" />
+
+        <ellipse className="nazzel-ea-eye" cx="205" cy="83" rx="4.4" ry="3.6" transform="rotate(-8 205 83)" />
+        <circle cx="203.6" cy="81.8" r="1.4" fill="#ffffff" opacity="0.9" />
+        <path
+          d="M199.8 78.4C202.6 76.2 207.6 76.2 210.4 78.4"
+          fill="none"
+          stroke="#a98b6c"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          opacity="0.5"
+        />
+
+        <ellipse cx="230" cy="96" rx="2.2" ry="3.2" transform="rotate(22 230 96)" fill="#8a6a4f" opacity="0.75" />
+        <path
+          d="M225 105C229 107 233.5 106 235.5 103"
+          fill="none"
+          stroke="#8a6a4f"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          opacity="0.55"
+        />
+
+        <g>
+          <ellipse cx="199" cy="74" rx="18" ry="6" fill="#c6a683" opacity="0.3" filter="url(#nzEaSoft)" />
+          <circle cx="195" cy="66" r="10.5" fill="url(#nzEaWoolG)" />
+          <circle cx="205" cy="61" r="9.5" fill="url(#nzEaWoolG)" />
+          <circle cx="214" cy="65" r="8" fill="url(#nzEaWoolG)" />
+          <circle cx="187" cy="73" r="9" fill="url(#nzEaWoolG)" />
+          <use href="#nzEaCurl" className="nazzel-ea-curl" transform="translate(197 63) rotate(-10) scale(0.85)" />
+          <use href="#nzEaCurl" className="nazzel-ea-curl" transform="translate(210 63) rotate(16) scale(0.8)" />
+        </g>
+
+        <g className="nazzel-ea-ear-near">
+          <g transform="translate(190 74) rotate(-16)">
+            <ellipse
+              rx="14.5"
+              ry="6.4"
+              fill="url(#nzEaFaceG)"
+              stroke="#c8ab8d"
+              strokeWidth="1"
+              strokeOpacity="0.4"
+            />
+            <ellipse rx="10.5" ry="3.6" className="nazzel-ea-ear-inner" />
+            <path
+              d="M-11 0C-6-3 3-3.4 10-1"
+              fill="none"
+              stroke="#b08d6c"
+              strokeWidth="1"
+              strokeLinecap="round"
+              opacity="0.35"
+            />
+          </g>
+        </g>
+      </g>
     </svg>
   );
 }
@@ -1829,7 +2109,9 @@ export function SeasonDecor({ season, seasonYear }: SeasonDecorProps) {
   const [phase, setPhase] = useState<NewYearPhase>('idle');
 
   const isSimpleSeason = season === 'ramadan' || season === 'eid_fitr' || season === 'eid_adha';
-  const [simplePhase, setSimplePhase] = useState<SimplePhase>('idle');
+  const [simplePhase, setSimplePhase] = useState<SimplePhase>(() =>
+    hasSeenKey(simpleIntroKey(season)) ? 'done' : 'idle',
+  );
 
   useEffect(() => {
     if (!isNewYear || introSeen) {
@@ -1868,12 +2150,13 @@ export function SeasonDecor({ season, seasonYear }: SeasonDecorProps) {
       return;
     }
 
-    setSimplePhase('idle');
-
     const key = simpleIntroKey(season);
     if (hasSeenKey(key)) {
+      setSimplePhase('done');
       return;
     }
+
+    setSimplePhase('idle');
     markSeenKey(key);
 
     if (prefersReducedMotion()) {

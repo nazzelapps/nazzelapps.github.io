@@ -8,15 +8,16 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import type {
-  AppEntry,
-  RatingSummaryMap,
-  SiteStats,
-  StatsMap,
+import {
+  APP_CATEGORIES,
+  type AppEntry,
+  type RatingSummaryMap,
+  type SiteStats,
+  type StatsMap,
 } from '../types/app';
 import {
   computePlatformStats,
-  formatDownloadsCount,
+  formatDownloadsLabel,
   formatSizeMb,
   getFeaturedApps,
 } from '../utils/apps';
@@ -68,19 +69,6 @@ const WHY_ITEMS = [
   },
 ];
 
-const MARQUEE_ITEMS = [
-  'دكتور كاشير',
-  'مصحف مرتل',
-  'مداد للكتابة',
-  'أكاديمي نوت',
-  'خزنة فواتير',
-  'بوصلة الوقت',
-  'محاسبة',
-  'إسلامي',
-  'تعليم',
-  'أدوات',
-];
-
 export function LandingView({
   apps,
   ratings,
@@ -96,6 +84,13 @@ export function LandingView({
   const [isShowcasePaused, setIsShowcasePaused] = useState(false);
 
   const platformStats = computePlatformStats(apps);
+  // شريط التصنيفات: التصنيفات الحقيقية اللي ليها تطبيقات منشورة بس
+  const allCategories = APP_CATEGORIES.filter((category) => category !== 'الكل');
+  const categoriesWithApps = allCategories.filter((category) =>
+    apps.some((app) => app.category === category),
+  );
+  const marqueeItems =
+    categoriesWithApps.length >= 3 ? categoriesWithApps : allCategories;
   const whyReveal = useScrollReveal<HTMLElement>(0);
   const previewReveal = useScrollReveal<HTMLElement>(0);
   const ctaReveal = useScrollReveal<HTMLElement>(0);
@@ -264,7 +259,7 @@ export function LandingView({
 
                     <div className="mt-4 flex items-center gap-2 text-xs text-nazzel-muted tabular-nums">
                       <span>
-                        {formatDownloadsCount(stats[activeApp.id]?.downloads ?? 0)} تحميل
+                        {formatDownloadsLabel(stats[activeApp.id]?.downloads ?? 0)}
                       </span>
                       <span aria-hidden="true" className="text-nazzel-muted">
                         ·
@@ -336,7 +331,7 @@ export function LandingView({
             className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-nazzel-bg to-transparent"
           />
           <div className="nazzel-marquee-track items-center gap-8 text-sm font-semibold text-nazzel-muted">
-            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((label, index) => (
+            {[...marqueeItems, ...marqueeItems].map((label, index) => (
               <button
                 key={`${label}-${index}`}
                 type="button"

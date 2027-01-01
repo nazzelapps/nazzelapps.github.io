@@ -6,42 +6,6 @@ interface SeasonDecorProps {
   seasonYear: number | null;
 }
 
-type NewYearPhase = 'idle' | 'inflate' | 'pop' | 'greeting' | 'calm' | 'done';
-
-const INTRO_SESSION_KEY = 'nazzel:newyear-intro';
-
-// لحظات الاحتفال بالمللي ثانية
-const INFLATE_MS = 1800;
-const POP_MS = 1800;
-const GREETING_MS = 2350;
-const DONE_MS = 6200;
-const CALM_DONE_MS = 5200;
-
-// شرايط الزينة: مواضع وأحجام محسوبة بشكل ثابت، عشان الشكل يبقى واحد كل مرة
-const CONFETTI = Array.from({ length: 44 }, (_, index) => {
-  const spread = index / 43;
-  const angle = (-78 + spread * 156) * (Math.PI / 180);
-  const distance = 30 + ((index * 17) % 38);
-
-  return {
-    dx: Math.round(Math.sin(angle) * distance * 10) / 10,
-    dy: Math.round(-Math.cos(angle) * distance * 10) / 10,
-    rot: 180 + ((index * 73) % 540),
-    delay: (index % 7) * 18,
-    duration: 2200 + ((index * 137) % 700),
-    width: index % 4 === 0 ? 5 : 8 + (index % 3) * 2,
-    height: index % 6 === 0 ? 30 : 14 + (index % 4) * 4,
-    color: index % 4,
-  };
-});
-
-const CONFETTI_COLORS = [
-  'var(--nazzel-accent)',
-  'var(--nazzel-primary)',
-  'color-mix(in srgb, var(--nazzel-accent) 55%, #ffffff)',
-  'color-mix(in srgb, var(--nazzel-primary) 62%, var(--nazzel-text))',
-];
-
 // ---------- ثلج راس السنة ----------
 const nzRand = (seed: number): number => {
   const x = Math.sin(seed * 12.9898) * 43758.5453;
@@ -59,12 +23,6 @@ const SNOW_FLAKES = Array.from({ length: 46 }, (_, index) => ({
   drift: Math.round((nzRand(index + 41) - 0.5) * 90),
   opacity: round1(0.34 + nzRand(index + 51) * 0.46),
 }));
-
-const SKIERS = [
-  { top: '13vh', width: 58, duration: 27, delay: 0 },
-  { top: '16vh', width: 46, duration: 36, delay: 9 },
-  { top: '18.5vh', width: 38, duration: 46, delay: 18 },
-];
 
 const WINTER_STYLES = `
 .nazzel-snow {
@@ -94,34 +52,7 @@ const WINTER_STYLES = `
   will-change: transform;
 }
 
-.nazzel-snow-skiers {
-  position: absolute;
-  inset: 0;
-  transition: opacity 600ms ease;
-}
-
-.nazzel-snow-skiers[data-dim="true"] {
-  opacity: 0;
-}
-
-.nazzel-ski {
-  position: absolute;
-  top: var(--sk-top, 13vh);
-  left: 0;
-  width: var(--sk-w, 58px);
-  color: color-mix(in srgb, #ffffff 86%, var(--nazzel-accent));
-  opacity: 0;
-  filter: drop-shadow(0 3px 9px rgba(3, 8, 18, 0.45));
-  animation: nzSki var(--sk-dur, 30s) linear infinite;
-  animation-delay: var(--sk-delay, 0s);
-}
-
-.nazzel-ski svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
+@keyframes nzSnowFall {
 @keyframes nzSnowFall {
   0% {
     transform: translate3d(0, 0, 0);
@@ -131,42 +62,12 @@ const WINTER_STYLES = `
   }
 }
 
-@keyframes nzSki {
-  0% {
-    transform: translate3d(-14vw, 0, 0);
-    opacity: 0;
-  }
-  7% {
-    opacity: 0.95;
-  }
-  88% {
-    opacity: 0.95;
-  }
-  100% {
-    transform: translate3d(var(--sk-end, 60vw), var(--sk-rise, 2vh), 0);
-    opacity: 0;
-  }
-}
-
-@media (max-width: 640px) {
-  .nazzel-ski {
-    --sk-end: 104vw;
-    --sk-rise: 0vh;
-    width: calc(var(--sk-w, 58px) * 0.78);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .nazzel-snow-flake {
     animation: none;
     top: var(--nz-top, 20%);
   }
 
-  .nazzel-ski {
-    animation: none;
-    opacity: 0.9;
-    transform: translate3d(var(--sk-static, 8vw), 0, 0);
-  }
 }
 
 /* لمسة شتوية على الصفحة كلها — الموسم ده بس */
@@ -231,83 +132,11 @@ const WINTER_STYLES = `
 }
 `;
 
-function SkierMark({ id }: { id: string }) {
-  return (
-    <svg viewBox="0 0 76 46" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
-          <stop offset="100%" stopColor="currentColor" stopOpacity="0.5" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M3 34.5C10 33 17 34 25 34.5"
-        fill="none"
-        stroke={`url(#${id})`}
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <g
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M44 22l-6 8-4 4" />
-        <path d="M44 22l3 8 4 4.5" />
-        <path d="M44 22l6-9" />
-        <path d="M49.5 16.5l6.5 3.5" />
-        <path d="M26 34.5l26 1.5" />
-        <path d="M28 39l26 1.5" />
-      </g>
-      <circle cx="51.5" cy="10" r="3.1" fill="currentColor" />
-      <path
-        d="M56 20l2 12"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-        opacity="0.75"
-      />
-    </svg>
-  );
-}
-
-function isLandingPageRoute(): boolean {
-  if (typeof window === 'undefined') {
-    return true;
-  }
-  const hash = window.location.hash.replace(/^#/, '').trim();
-  if (hash.startsWith('/')) {
-    return hash === '/';
-  }
-  return window.location.pathname === '/' || window.location.pathname === '';
-}
-
 function toArabicDigits(value: number): string {
   return String(value).replace(/\d/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
 }
 
-function SnowLayer({ dim }: { dim: boolean }) {
-  const [scrolled, setScrolled] = useState(false);
-  const [onLanding, setOnLanding] = useState(isLandingPageRoute);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    const onRouteChange = () => setOnLanding(isLandingPageRoute());
-    onScroll();
-    onRouteChange();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('hashchange', onRouteChange);
-    window.addEventListener('popstate', onRouteChange);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('hashchange', onRouteChange);
-      window.removeEventListener('popstate', onRouteChange);
-    };
-  }, []);
-
+function SnowLayer() {
   return (
     <div className="nazzel-snow" aria-hidden="true">
       {SNOW_FLAKES.map((flake, index) => (
@@ -327,28 +156,6 @@ function SnowLayer({ dim }: { dim: boolean }) {
           }
         />
       ))}
-
-      {onLanding && (
-        <div className="nazzel-snow-skiers" data-dim={dim || scrolled ? 'true' : 'false'}>
-          {SKIERS.map((skier, index) => (
-            <span
-              key={index}
-              className="nazzel-ski"
-              style={
-                {
-                  '--sk-top': skier.top,
-                  '--sk-w': `${skier.width}px`,
-                  '--sk-dur': `${skier.duration}s`,
-                  '--sk-delay': `${skier.delay}s`,
-                  '--sk-static': `${12 + index * 26}vw`,
-                } as CSSProperties
-              }
-            >
-              <SkierMark id={`nzSkierTrail${index}`} />
-            </span>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
@@ -359,319 +166,10 @@ const NEW_YEAR_STYLES = `
   z-index: 0;
 }
 
-.nazzel-season-decor.nazzel-season-decor--newyear-intro {
-  z-index: 35;
-}
-
 .nazzel-ny {
   position: absolute;
   inset: 0;
   overflow: hidden;
-}
-
-.nazzel-ny-aura {
-  position: absolute;
-  inset: -12%;
-  background: radial-gradient(
-    58% 44% at 50% 38%,
-    color-mix(in srgb, var(--nazzel-accent) 20%, transparent),
-    transparent 72%
-  );
-  opacity: 0.6;
-  animation: nyAura 14s ease-in-out infinite;
-}
-
-.nazzel-ny[data-phase="idle"] .nazzel-ny-aura,
-.nazzel-ny[data-phase="done"] .nazzel-ny-aura {
-  opacity: 0;
-  animation: none;
-  transition: opacity 700ms ease;
-}
-
-.nazzel-ny-stage {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(0.55rem, 1.5vw, 1.25rem);
-  padding: 0 6vw clamp(1.5rem, 9vh, 6rem);
-  text-align: center;
-  transition: opacity 700ms ease, visibility 700ms ease;
-}
-
-.nazzel-ny-stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    120% 68% at 50% 50%,
-    color-mix(in srgb, var(--nazzel-bg) 92%, transparent) 0%,
-    color-mix(in srgb, var(--nazzel-bg) 74%, transparent) 58%,
-    transparent 86%
-  );
-  pointer-events: none;
-}
-
-.nazzel-ny[data-phase="done"] .nazzel-ny-stage {
-  opacity: 0;
-  visibility: hidden;
-}
-
-@media (max-width: 640px) {
-  .nazzel-ny-stage {
-    justify-content: flex-start;
-    padding-top: 21vh;
-  }
-
-  .nazzel-ny-stage::before {
-    background: radial-gradient(
-      135% 38% at 50% 34%,
-      color-mix(in srgb, var(--nazzel-bg) 98%, transparent) 0%,
-      color-mix(in srgb, var(--nazzel-bg) 92%, transparent) 62%,
-      transparent 92%
-    );
-  }
-}
-
-.nazzel-ny-digits,
-.nazzel-ny-greeting {
-  position: relative;
-  z-index: 1;
-}
-
-.nazzel-ny-digits {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: clamp(0.4rem, 1.7vw, 1.4rem);
-  direction: ltr;
-  filter: drop-shadow(
-    0 16px 34px color-mix(in srgb, var(--nazzel-accent) 26%, transparent)
-  );
-}
-
-.nazzel-ny[data-phase="greeting"] .nazzel-ny-digits,
-.nazzel-ny[data-phase="done"] .nazzel-ny-digits {
-  display: none;
-}
-
-/* كل رقم بقى بالونة: جسم بيضاوي + لمعة + عقدة + خيط متعرّج */
-.nazzel-ny-digit {
-  --ny-bw: clamp(3.9rem, 15vw, 6.8rem);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform-origin: 50% 88%;
-  will-change: transform, opacity;
-}
-
-.nazzel-ny-balloon {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--ny-bw);
-  height: calc(var(--ny-bw) * 1.14);
-  border-radius: 50% 50% 47% 47% / 45% 45% 55% 55%;
-  background:
-    radial-gradient(
-      74% 58% at 74% 86%,
-      color-mix(in srgb, var(--nazzel-primary) 86%, #3b2407) 0%,
-      transparent 58%
-    ),
-    linear-gradient(
-      168deg,
-      color-mix(in srgb, var(--nazzel-accent) 58%, #ffffff) 0%,
-      var(--nazzel-accent) 34%,
-      var(--nazzel-primary) 84%
-    );
-  box-shadow:
-    inset -6px -13px 22px color-mix(in srgb, var(--nazzel-primary) 52%, #3b2407),
-    inset 7px 9px 18px rgba(255, 255, 255, 0.4),
-    0 12px 26px color-mix(in srgb, var(--nazzel-primary) 24%, transparent);
-  transform-origin: 50% 76%;
-}
-
-.nazzel-ny-gloss {
-  position: absolute;
-  top: 7%;
-  left: 11%;
-  width: 44%;
-  height: 30%;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(255, 255, 255, 0.4) 46%,
-    rgba(255, 255, 255, 0) 76%
-  );
-  transform: rotate(-24deg);
-  filter: blur(0.6px);
-}
-
-.nazzel-ny-gloss::after {
-  content: "";
-  position: absolute;
-  right: -56%;
-  bottom: -118%;
-  width: 36%;
-  height: 32%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.5), transparent 72%);
-}
-
-.nazzel-ny-num {
-  position: relative;
-  z-index: 1;
-  font-size: calc(var(--ny-bw) * 0.56);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: color-mix(in srgb, var(--nazzel-primary) 32%, #22160a);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-
-.nazzel-ny-knot {
-  position: absolute;
-  bottom: -7px;
-  left: 50%;
-  width: calc(var(--ny-bw) * 0.11);
-  height: calc(var(--ny-bw) * 0.09);
-  transform: translateX(-50%);
-  background: color-mix(in srgb, var(--nazzel-primary) 80%, #3b2407);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-}
-
-.nazzel-ny-string {
-  width: calc(var(--ny-bw) * 0.24);
-  height: calc(var(--ny-bw) * 0.62);
-  margin-top: 5px;
-  overflow: visible;
-  transform-origin: 50% 0%;
-  opacity: 0.72;
-}
-
-.nazzel-ny-string path {
-  fill: none;
-  stroke: color-mix(in srgb, var(--nazzel-accent) 58%, var(--nazzel-muted));
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-
-.nazzel-ny[data-phase="inflate"] .nazzel-ny-digit {
-  animation: nyBalloon ${INFLATE_MS}ms cubic-bezier(0.24, 1.02, 0.32, 1) both;
-  animation-delay: calc(var(--ny-index, 0) * 85ms);
-}
-
-.nazzel-ny[data-phase="inflate"] .nazzel-ny-balloon {
-  animation: nyWobble 820ms ease-in-out infinite alternate;
-  animation-delay: calc(var(--ny-index, 0) * 85ms + 260ms);
-}
-
-.nazzel-ny[data-phase="inflate"] .nazzel-ny-string {
-  animation: nySway 2.8s ease-in-out infinite alternate;
-  animation-delay: calc(var(--ny-index, 0) * 85ms + 600ms);
-}
-
-.nazzel-ny[data-phase="pop"] .nazzel-ny-digit {
-  animation: nyBurst 220ms cubic-bezier(0.3, 0, 0.8, 0.4) forwards;
-}
-
-.nazzel-ny[data-phase="pop"] .nazzel-ny-balloon,
-.nazzel-ny[data-phase="pop"] .nazzel-ny-string,
-.nazzel-ny[data-phase="calm"] .nazzel-ny-digit,
-.nazzel-ny[data-phase="calm"] .nazzel-ny-balloon,
-.nazzel-ny[data-phase="calm"] .nazzel-ny-string {
-  animation: none;
-}
-
-@media (max-width: 640px) {
-  .nazzel-ny-digit {
-    --ny-bw: clamp(3.5rem, 15.5vw, 4.6rem);
-  }
-}
-
-.nazzel-ny-flash {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 0;
-  width: min(44vw, 24rem);
-  height: min(44vw, 24rem);
-  border-radius: 999px;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--nazzel-accent) 62%, #ffffff) 0%,
-    color-mix(in srgb, var(--nazzel-accent) 26%, transparent) 36%,
-    transparent 66%
-  );
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.3);
-  animation: nyFlash 380ms ease-out forwards;
-}
-
-.nazzel-ny-burst {
-  position: absolute;
-  top: 46%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  z-index: 2;
-}
-
-.nazzel-ny-piece {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border-radius: 2px;
-  opacity: 0;
-  animation: nyConfetti cubic-bezier(0.16, 0.84, 0.34, 1) forwards;
-  will-change: transform, opacity;
-}
-
-.nazzel-ny-greeting {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(0.45rem, 1.2vw, 0.85rem);
-  max-width: 46rem;
-}
-
-.nazzel-ny-greet-big {
-  margin: 0;
-  font-size: clamp(1.2rem, 3.1vw, 2.35rem);
-  font-weight: 800;
-  line-height: 1.55;
-  color: var(--nazzel-text);
-  text-wrap: balance;
-  text-shadow: 0 6px 26px color-mix(in srgb, var(--nazzel-accent) 26%, transparent);
-  animation: nyGreetIn 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.nazzel-ny-greet-small {
-  margin: 0;
-  font-size: clamp(0.92rem, 1.9vw, 1.2rem);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--nazzel-muted);
-  animation: nyGreetIn 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: 260ms;
-}
-
-.nazzel-ny-rule {
-  width: clamp(3rem, 12vw, 7rem);
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--nazzel-accent) 70%, transparent),
-    transparent
-  );
-  animation: nyRuleIn 720ms ease-out both;
-  animation-delay: 140ms;
 }
 
 .nazzel-ny-badge {
@@ -706,128 +204,6 @@ const NEW_YEAR_STYLES = `
   box-shadow: 0 0 10px color-mix(in srgb, var(--nazzel-primary) 70%, transparent);
 }
 
-@keyframes nyBalloon {
-  0% {
-    opacity: 0;
-    transform: scale(0.18, 0.14) rotate(var(--ny-tilt, 0deg));
-    filter: blur(6px);
-  }
-  26% {
-    opacity: 1;
-    transform: scale(0.52, 0.44) rotate(calc(var(--ny-tilt, 0deg) * 0.6));
-    filter: blur(0);
-  }
-  50% {
-    transform: scale(0.84, 0.8) rotate(calc(var(--ny-tilt, 0deg) * 1.15));
-  }
-  68% {
-    transform: scale(1.05, 0.97) rotate(calc(var(--ny-tilt, 0deg) * 0.5));
-  }
-  82% {
-    transform: scale(0.97, 1.03) rotate(calc(var(--ny-tilt, 0deg) * 1.05));
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1.06, 1.04) rotate(var(--ny-tilt, 0deg));
-    filter: blur(0);
-  }
-}
-
-@keyframes nyWobble {
-  from {
-    transform: scale(0.985, 1.02) skewX(-1.3deg);
-  }
-  to {
-    transform: scale(1.02, 0.975) skewX(1.3deg);
-  }
-}
-
-@keyframes nySway {
-  from {
-    rotate: -3deg;
-  }
-  to {
-    rotate: 3deg;
-  }
-}
-
-@keyframes nyBurst {
-  0% {
-    opacity: 1;
-    transform: scale(1.06, 1.04);
-    filter: blur(0);
-  }
-  45% {
-    opacity: 1;
-    transform: scale(1.16, 1.14);
-    filter: blur(0);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.34, 1.3);
-    filter: blur(12px);
-  }
-}
-
-@keyframes nyFlash {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.3);
-  }
-  24% {
-    opacity: 0.82;
-    transform: translate(-50%, -50%) scale(0.92);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.3);
-  }
-}
-
-@keyframes nyConfetti {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.45);
-  }
-  8% {
-    opacity: 1;
-  }
-  58% {
-    opacity: 1;
-    transform: translate3d(calc(var(--ny-dx) * 0.78vw), calc(var(--ny-dy) * 0.78vh), 0)
-      rotate(calc(var(--ny-rot) * 0.66deg)) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(calc(var(--ny-dx) * 1vw), calc(var(--ny-dy) * 1vh + 52vh), 0)
-      rotate(calc(var(--ny-rot) * 1deg)) scale(0.86);
-  }
-}
-
-@keyframes nyGreetIn {
-  0% {
-    opacity: 0;
-    transform: translateY(0.55em) scale(0.97);
-    filter: blur(6px);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-    filter: blur(0);
-  }
-}
-
-@keyframes nyRuleIn {
-  from {
-    opacity: 0;
-    transform: scaleX(0.2);
-  }
-  to {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-}
-
 @keyframes nyBadgeIn {
   from {
     opacity: 0;
@@ -839,38 +215,12 @@ const NEW_YEAR_STYLES = `
   }
 }
 
-@keyframes nyAura {
-  0%, 100% {
-    opacity: 0.45;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.68;
-    transform: scale(1.06);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .nazzel-ny-aura {
-    animation: none;
-  }
-
-  .nazzel-ny-digit,
-  .nazzel-ny-balloon,
-  .nazzel-ny-string,
-  .nazzel-ny-greet-big,
-  .nazzel-ny-greet-small,
-  .nazzel-ny-rule,
   .nazzel-ny-badge {
     animation: none;
     opacity: 1;
     transform: none;
     filter: none;
-  }
-
-  .nazzel-ny-piece,
-  .nazzel-ny-flash {
-    display: none;
   }
 }
 `;
@@ -2038,28 +1388,6 @@ function EidAdhaLayer({ phase }: { phase: SimplePhase }) {
   );
 }
 
-function hasSeenIntro(): boolean {
-  if (typeof window === 'undefined') {
-    return true;
-  }
-  try {
-    return window.sessionStorage.getItem(INTRO_SESSION_KEY) === '1';
-  } catch {
-    return true;
-  }
-}
-
-function markIntroSeen(): void {
-  if (typeof window === 'undefined') {
-    return;
-  }
-  try {
-    window.sessionStorage.setItem(INTRO_SESSION_KEY, '1');
-  } catch {
-    // التخزين مقفول — بنكمّل عادي، أسوأ حاجة إن الاحتفال يتكرر
-  }
-}
-
 function hasSeenKey(key: string): boolean {
   if (typeof window === 'undefined') {
     return true;
@@ -2117,45 +1445,10 @@ export function SeasonDecor({ season, seasonYear }: SeasonDecorProps) {
   const activeYear = isNewYear ? seasonYear : null;
   const year = activeYear ?? new Date().getFullYear();
 
-  const [introSeen, setIntroSeen] = useState(hasSeenIntro);
-  const [phase, setPhase] = useState<NewYearPhase>('idle');
-
   const isSimpleSeason = season === 'ramadan' || season === 'eid_fitr' || season === 'eid_adha';
   const [simplePhase, setSimplePhase] = useState<SimplePhase>(() =>
     hasSeenKey(simpleIntroKey(season)) ? 'done' : 'idle',
   );
-
-  useEffect(() => {
-    if (!isNewYear || introSeen) {
-      return;
-    }
-    markIntroSeen();
-
-    if (prefersReducedMotion()) {
-      setPhase('calm');
-      const calmTimer = window.setTimeout(() => {
-        setPhase('done');
-        setIntroSeen(true);
-      }, CALM_DONE_MS);
-      return () => {
-        window.clearTimeout(calmTimer);
-      };
-    }
-
-    setPhase('inflate');
-    const popTimer = window.setTimeout(() => setPhase('pop'), POP_MS);
-    const greetTimer = window.setTimeout(() => setPhase('greeting'), GREETING_MS);
-    const doneTimer = window.setTimeout(() => {
-      setPhase('done');
-      setIntroSeen(true);
-    }, DONE_MS);
-
-    return () => {
-      window.clearTimeout(popTimer);
-      window.clearTimeout(greetTimer);
-      window.clearTimeout(doneTimer);
-    };
-  }, [isNewYear, introSeen]);
 
   useEffect(() => {
     if (!isSimpleSeason) {
@@ -2189,109 +1482,25 @@ export function SeasonDecor({ season, seasonYear }: SeasonDecorProps) {
     };
   }, [isSimpleSeason, season]);
 
-  const showStage = isNewYear && phase !== 'idle';
-  const showGreeting = phase === 'greeting' || phase === 'calm' || phase === 'done';
-  const showDigits = phase === 'inflate' || phase === 'pop' || phase === 'calm';
-  const showBurst = phase === 'pop' || phase === 'greeting';
-
   return (
     <div
       aria-hidden="true"
       data-season={season}
       data-season-year={activeYear === null ? undefined : String(activeYear)}
       className={`nazzel-season-decor${
-        isNewYear
-          ? ` nazzel-season-decor--newyear${showStage && phase !== 'done' ? ' nazzel-season-decor--newyear-intro' : ''}`
-          : ''
-      }${
-        isSimpleSeason ? ` nazzel-season-decor--${season}` : ''
-      }`}
+        isNewYear ? ' nazzel-season-decor--newyear' : ''
+      }${isSimpleSeason ? ` nazzel-season-decor--${season}` : ''}`}
     >
       {isNewYear && (
         <>
           <style>{NEW_YEAR_STYLES}</style>
           <style>{WINTER_STYLES}</style>
-          <SnowLayer dim={phase !== 'idle' && phase !== 'done'} />
-          <div className="nazzel-ny" data-phase={phase}>
-            <div className="nazzel-ny-aura" />
-
-            {showStage && (
-              <div className="nazzel-ny-stage">
-                {showDigits && (
-                  <div className="nazzel-ny-digits">
-                    {String(year)
-                      .split('')
-                      .map((digit, index) => (
-                        <span
-                          key={`${digit}-${index}`}
-                          className="nazzel-ny-digit"
-                          style={
-                            {
-                              '--ny-index': index,
-                              '--ny-tilt': `${index % 2 === 0 ? -2.6 : 2.2}deg`,
-                            } as CSSProperties
-                          }
-                        >
-                          <span className="nazzel-ny-balloon">
-                            <span className="nazzel-ny-gloss" />
-                            <span className="nazzel-ny-num">{digit}</span>
-                            <span className="nazzel-ny-knot" />
-                          </span>
-                          <svg
-                            className="nazzel-ny-string"
-                            viewBox="0 0 24 62"
-                            preserveAspectRatio="xMidYMid meet"
-                            focusable="false"
-                          >
-                            <path d="M12 0 C 6 10, 20 20, 12 31 C 5 41, 18 50, 12 62" />
-                          </svg>
-                        </span>
-                      ))}
-                  </div>
-                )}
-
-                {showGreeting && (
-                  <div className="nazzel-ny-greeting">
-                    <p className="nazzel-ny-greet-big">منصة نزّل تهنئكم بعام ميلادي سعيد</p>
-                    <span className="nazzel-ny-rule" aria-hidden="true" />
-                    <p className="nazzel-ny-greet-small">كل عام وأنت بخير</p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {showBurst && (
-              <>
-                <span className="nazzel-ny-flash" aria-hidden="true" />
-                <span className="nazzel-ny-burst" aria-hidden="true">
-                  {CONFETTI.map((piece, index) => (
-                    <span
-                      key={index}
-                      className="nazzel-ny-piece"
-                      style={
-                        {
-                          width: `${piece.width}px`,
-                          height: `${piece.height}px`,
-                          background: CONFETTI_COLORS[piece.color],
-                          animationDelay: `${piece.delay}ms`,
-                          animationDuration: `${piece.duration}ms`,
-                          '--ny-dx': piece.dx,
-                          '--ny-dy': piece.dy,
-                          '--ny-rot': piece.rot,
-                        } as CSSProperties
-                      }
-                    />
-                  ))}
-                </span>
-              </>
-            )}
-
-            {phase !== 'idle' && (
-              <div className="nazzel-ny-badge" dir="rtl">
-                <span className="nazzel-ny-badge-dot" />
-                <span>{toArabicDigits(year)}</span>
-              </div>
-            )}
+          <SnowLayer />
+          <div className="nazzel-ny">
+            <div className="nazzel-ny-badge" dir="rtl">
+              <span className="nazzel-ny-badge-dot" />
+              <span>{toArabicDigits(year)}</span>
+            </div>
           </div>
         </>
       )}

@@ -138,7 +138,7 @@ export function FeaturedHero({
             <button
               type="button"
               onClick={() => onDownload(app)}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-nazzel-accent px-6 py-3 text-base font-bold text-[#0B1528] transition-colors duration-200 hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer whitespace-nowrap"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-nazzel-green px-6 py-3 text-base font-bold text-nazzel-on-primary transition-colors duration-200 hover:bg-nazzel-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer whitespace-nowrap"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               <span>تحميل</span>

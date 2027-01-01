@@ -3,7 +3,6 @@ import { AppWindow, CheckCircle2, Download, PackageOpen } from 'lucide-react';
 import {
   INSTALL_STEPS,
   computePointerPosition,
-  computeStepProgressPercent,
   resolveInitialRevealMode,
   shouldArmBeforeScroll,
   type InstallStep,
@@ -306,10 +305,6 @@ export function HowItWorksSteps() {
     setPulseKey((k) => k + 1);
   };
 
-  const progressPercent = computeStepProgressPercent(
-    revealedCount,
-    INSTALL_STEPS.length,
-  );
   const activeStep = INSTALL_STEPS[activeStepIndex] ?? INSTALL_STEPS[0];
   const showAnimatedPointer = motionEnabled && revealedCount > 0 && pointerPos !== null;
 
@@ -335,19 +330,6 @@ export function HowItWorksSteps() {
       </div>
 
       <div ref={stageRef} className="relative mt-11 pb-10 md:pb-12">
-        {/* RTL connecting line (desktop) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-[52px] right-[16%] left-[16%] hidden h-[2px] overflow-hidden rounded-full bg-nazzel-header/12 md:block"
-        >
-          <div
-            className="nazzel-step-progress h-full w-full origin-right bg-gradient-to-l from-nazzel-green via-[#10B981] to-nazzel-gold"
-            style={{
-              transform: `scaleX(${progressPercent / 100})`,
-            }}
-          />
-        </div>
-
         <ol className="relative grid grid-cols-1 gap-6 md:grid-cols-3">
           {INSTALL_STEPS.map((step, index) => {
             const isVisible = !armed || index < revealedCount;

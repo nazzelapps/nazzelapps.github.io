@@ -15,8 +15,6 @@ import {
   Loader2,
   LogOut,
   Mail,
-  MailCheck,
-  RefreshCw,
   Save,
   User as UserIcon,
 } from 'lucide-react';
@@ -37,8 +35,6 @@ interface AccountViewProps {
   profileLoading: boolean;
   apps: AppEntry[];
   onProfileUpdated: (profile: UserProfile) => void;
-  onResendVerification: () => Promise<void>;
-  onRefreshVerification: () => Promise<boolean>;
   onSignOut: () => Promise<void>;
   onGoHome: () => void;
   onGoToLogin: () => void;
@@ -53,8 +49,6 @@ export function AccountView({
   profileLoading,
   apps,
   onProfileUpdated,
-  onResendVerification,
-  onRefreshVerification,
   onSignOut,
   onGoHome,
   onGoToLogin,
@@ -76,12 +70,6 @@ export function AccountView({
   const [changingPassword, setChangingPassword] = useState(false);
   const [passwordError, setPasswordError] = useState<FirebaseAuthErrorDetails | null>(null);
   const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
-
-  const [resending, setResending] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-  const [verifyNotice, setVerifyNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(
-    null,
-  );
 
   useEffect(() => {
     if (userProfile?.displayName) {
@@ -137,7 +125,6 @@ export function AccountView({
   const createdAtLabel = formatArabicDate(
     userProfile?.createdAt ?? currentUser.metadata?.creationTime ?? null,
   );
-  const needsVerification = currentUser.emailVerified !== true;
   const totalDownloads = userProfile?.downloadsCount ?? 0;
   const uniqueAppsCount = userProfile?.uniqueAppsCount ?? 0;
   const history = userProfile?.downloadHistory ?? [];
@@ -203,51 +190,6 @@ export function AccountView({
     }
   };
 
-  const handleResendClick = async () => {
-    setVerifyNotice(null);
-    setResending(true);
-    try {
-      await onResendVerification();
-      setVerifyNotice({
-        type: 'success',
-        text: 'تم إرسال رابط تأكيد جديد إلى بريدك الإلكتروني.',
-      });
-    } catch {
-      setVerifyNotice({
-        type: 'error',
-        text: 'تعذّر إرسال رابط التأكيد الآن. حاول مرة أخرى بعد قليل.',
-      });
-    } finally {
-      setResending(false);
-    }
-  };
-
-  const handleRefreshClick = async () => {
-    setVerifyNotice(null);
-    setRefreshing(true);
-    try {
-      const verified = await onRefreshVerification();
-      if (verified) {
-        setVerifyNotice({
-          type: 'success',
-          text: 'تم تأكيد بريدك الإلكتروني بنجاح. تقدر تحمّل التطبيقات دلوقتي.',
-        });
-      } else {
-        setVerifyNotice({
-          type: 'error',
-          text: 'البريد الإلكتروني لسه مش متأكد. افتح الرابط المرسل لإيميلك وجرّب تاني.',
-        });
-      }
-    } catch {
-      setVerifyNotice({
-        type: 'error',
-        text: 'تعذّر تحديث حالة التأكيد الآن.',
-      });
-    } finally {
-      setRefreshing(false);
-    }
-  };
-
   return (
     <section className="mx-auto w-full max-w-4xl px-4 pt-8 pb-16 sm:px-6 sm:pt-12">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -309,55 +251,6 @@ export function AccountView({
         </div>
       </div>
 
-      {/* Email verification prompt if needed */}
-      {needsVerification && (
-        <div className="mb-6 rounded-[14px] border border-amber-200 bg-amber-50 p-5 text-amber-900">
-          <div className="flex items-start gap-3">
-            <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
-            <div className="flex-1">
-              <p className="text-sm font-bold">بريدك الإلكتروني يحتاج تأكيد</p>
-              <p className="mt-1 text-xs leading-relaxed text-amber-800">
-                أكّد بريدك الإلكتروني من الرابط المرسل لك علشان تقدر تحمّل التطبيقات ويتسجّل نشاطك هنا.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  disabled={refreshing}
-                  onClick={() => void handleRefreshClick()}
-                  className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-[9px] bg-nazzel-green px-3.5 py-1.5 text-xs font-bold text-nazzel-on-primary transition-colors hover:bg-nazzel-green-hover disabled:opacity-65 cursor-pointer"
-                >
-                  {refreshing ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  <span>تحقّق الآن</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={resending}
-                  onClick={() => void handleResendClick()}
-                  className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-[9px] border border-amber-300 bg-nazzel-card px-3.5 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100/60 disabled:opacity-65 cursor-pointer"
-                >
-                  {resending && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-                  <span>إعادة إرسال الرابط</span>
-                </button>
-              </div>
-              {verifyNotice && (
-                <p
-                  role="status"
-                  className={`mt-3 text-xs font-semibold ${
-                    verifyNotice.type === 'success' ? 'text-emerald-800' : 'text-red-800'
-                  }`}
-                >
-                  {verifyNotice.text}
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* User Profile Card */}
         <div className="nazzel-card p-6 space-y-5">
@@ -413,18 +306,9 @@ export function AccountView({
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-nazzel-muted" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <dt className="text-xs font-semibold text-nazzel-muted">البريد الإلكتروني</dt>
-                <dd className="mt-0.5 flex flex-wrap items-center gap-2">
+                <dd className="mt-0.5">
                   <span dir="ltr" className="break-all font-medium text-nazzel-text">
                     {email}
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] font-bold ${
-                      needsVerification
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-nazzel-green-soft text-nazzel-green'
-                    }`}
-                  >
-                    {needsVerification ? 'غير مؤكّد' : 'مؤكّد'}
                   </span>
                 </dd>
               </div>

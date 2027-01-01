@@ -8,9 +8,7 @@ import {
   Loader2,
   LogOut,
   Mail,
-  MailCheck,
   Lock,
-  RefreshCw,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { registerWithEmail, signInWithEmail } from '../services/authService';
@@ -28,8 +26,6 @@ interface LoginViewProps {
   currentUser: User | null;
   onAuthSuccess: (mode: 'signin' | 'signup') => void;
   onSignOut: () => Promise<void>;
-  onResendVerification?: () => Promise<void>;
-  onRefreshVerification?: () => Promise<boolean>;
   onGoHome: () => void;
   onBrowseApps: () => void;
 }
@@ -41,8 +37,6 @@ export function LoginView({
   currentUser,
   onAuthSuccess,
   onSignOut,
-  onResendVerification,
-  onRefreshVerification,
   onGoHome,
   onBrowseApps,
 }: LoginViewProps) {
@@ -53,9 +47,6 @@ export function LoginView({
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [resending, setResending] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-  const [verifyNotice, setVerifyNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [errorInfo, setErrorInfo] = useState<FirebaseAuthErrorDetails | null>(null);
 
   const switchTab = (tab: AuthTab) => {
@@ -99,68 +90,11 @@ export function LoginView({
   };
 
   if (currentUser) {
-    const needsVerification = currentUser.emailVerified !== true;
-
-    const handleResendClick = async () => {
-      if (!onResendVerification) {
-        return;
-      }
-      setVerifyNotice(null);
-      setResending(true);
-      try {
-        await onResendVerification();
-        setVerifyNotice({
-          type: 'success',
-          text: 'تم إرسال رابط تأكيد جديد إلى بريدك الإلكتروني.',
-        });
-      } catch {
-        setVerifyNotice({
-          type: 'error',
-          text: 'تعذّر إرسال رابط التأكيد الآن. حاول مرة أخرى بعد قليل.',
-        });
-      } finally {
-        setResending(false);
-      }
-    };
-
-    const handleRefreshClick = async () => {
-      if (!onRefreshVerification) {
-        return;
-      }
-      setVerifyNotice(null);
-      setRefreshing(true);
-      try {
-        const verified = await onRefreshVerification();
-        if (verified) {
-          setVerifyNotice({
-            type: 'success',
-            text: 'تم تأكيد بريدك الإلكتروني بنجاح. تقدر تحمّل التطبيقات دلوقتي.',
-          });
-        } else {
-          setVerifyNotice({
-            type: 'error',
-            text: 'البريد الإلكتروني لسه مش متأكد. افتح الرابط المرسل لإيميلك وجرّب تاني.',
-          });
-        }
-      } catch {
-        setVerifyNotice({
-          type: 'error',
-          text: 'تعذّر تحديث حالة التأكيد الآن.',
-        });
-      } finally {
-        setRefreshing(false);
-      }
-    };
-
     return (
       <section className="mx-auto w-full max-w-lg px-4 pt-12 pb-16 sm:px-6 sm:pt-16">
         <div className="nazzel-card p-8 text-center sm:p-10">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-nazzel-green-soft text-nazzel-green">
-            {needsVerification ? (
-              <MailCheck className="h-7 w-7" aria-hidden="true" />
-            ) : (
-              <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
-            )}
+            <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
           </div>
           <h1 className="mt-5 text-2xl font-bold text-nazzel-text">
             أنت مسجل دخول بالفعل
@@ -171,56 +105,9 @@ export function LoginView({
           >
             {currentUser.email}
           </p>
-
-          {needsVerification && (
-            <div className="mt-5 rounded-[11px] border border-amber-200 bg-amber-50 p-4 text-right text-sm text-amber-900">
-              <p className="font-bold">بريدك الإلكتروني يحتاج تأكيد</p>
-              <p className="mt-1 text-xs leading-relaxed text-amber-800">
-                تقدر تتصفح المنصة عادي، بس التحميل هيتفتح بعد تأكيد بريدك من الرابط اللي اتبعتلك.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {onRefreshVerification && (
-                  <button
-                    type="button"
-                    disabled={refreshing}
-                    onClick={() => void handleRefreshClick()}
-                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-[9px] bg-nazzel-green px-3.5 py-1.5 text-xs font-bold text-nazzel-on-primary transition-colors hover:bg-nazzel-green-hover disabled:opacity-65 cursor-pointer"
-                  >
-                    {refreshing ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
-                    <span>تحقّق الآن</span>
-                  </button>
-                )}
-                {onResendVerification && (
-                  <button
-                    type="button"
-                    disabled={resending}
-                    onClick={() => void handleResendClick()}
-                    className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-[9px] border border-amber-300 bg-nazzel-card px-3.5 py-1.5 text-xs font-semibold text-amber-900 transition-colors hover:bg-amber-100/60 disabled:opacity-65 cursor-pointer"
-                  >
-                    {resending && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-                    <span>إعادة إرسال الرابط</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
-          {verifyNotice && (
-            <div
-              role="status"
-              className={`mt-4 rounded-[10px] px-3.5 py-2.5 text-xs font-medium ${
-                verifyNotice.type === 'success'
-                  ? 'border border-emerald-200 bg-emerald-50 text-emerald-900'
-                  : 'border border-red-200 bg-red-50 text-red-800'
-              }`}
-            >
-              {verifyNotice.text}
-            </div>
-          )}
+          <p className="mt-3 text-sm leading-relaxed text-nazzel-muted">
+            حسابك جاهز — تقدر تحمّل أي تطبيق على المنصة على طول.
+          </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <button
@@ -474,7 +361,7 @@ export function LoginView({
         </form>
 
         <p className="mt-6 text-center text-xs leading-relaxed text-nazzel-muted">
-          التصفح متاح للجميع، والتحميل متاح بعد تسجيل الدخول وتأكيد البريد الإلكتروني.
+          التصفح متاح للجميع، والتحميل متاح بعد تسجيل الدخول.
         </p>
       </div>
     </section>

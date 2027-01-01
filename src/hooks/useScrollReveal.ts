@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export function useScrollReveal<T extends HTMLElement>(delayMs = 0) {
-  const ref = useRef<T | null>(null);
+  const [node, setNode] = useState<T | null>(null);
   const [visible, setVisible] = useState(false);
+  const ref = useCallback((element: T | null) => {
+    setNode(element);
+  }, []);
 
   useEffect(() => {
-    const node = ref.current;
     if (!node) {
       return;
     }
@@ -49,7 +51,7 @@ export function useScrollReveal<T extends HTMLElement>(delayMs = 0) {
         window.clearTimeout(timeoutId);
       }
     };
-  }, [delayMs]);
+  }, [node, delayMs]);
 
   return { ref, visible };
 }

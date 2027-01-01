@@ -8,8 +8,30 @@ export const ALLOWED_SEASONS: readonly ThemeSeason[] = [
   'newyear',
 ] as const;
 
+// مفاتيح بديلة نقبلها لو اتكتبت بالإيد في Firebase Console، عشان مايحصلش لبس
+const SEASON_ALIASES: Record<string, ThemeSeason> = {
+  none: 'default',
+  no_season: 'default',
+  off: 'default',
+  new_year: 'newyear',
+  newyearseve: 'newyear',
+  eid_alfitr: 'eid_fitr',
+  eidalfitr: 'eid_fitr',
+  fitr: 'eid_fitr',
+  eid_aladha: 'eid_adha',
+  eidadha: 'eid_adha',
+  adha: 'eid_adha',
+};
+
+export const MIN_SEASON_YEAR = 2000;
+export const MAX_SEASON_YEAR = 2100;
+
+// آخر موسم معروف على الجهاز، عشان الصفحة تفتح على الثيم الصح من غير وميض
+export const SEASON_STORAGE_KEY = 'nazzel:season';
+
 export interface ThemeSettings {
   season: ThemeSeason;
+  seasonYear: number | null;
   primaryColor: string;
   accentColor: string;
   bannerText: string;
@@ -33,10 +55,25 @@ export interface SeasonalPalette {
   border: string;
   accent: string;
   accentSoft: string;
+  // خلفية خفيفة عند المرور بالماوس فوق عناصر داخل الكارت
+  surfaceHover: string;
+  // خلفية أغمق شوية للأجزاء الداخلية (فقاعات الشات، شرائح الأيقونات)
+  surfaceSunken: string;
+  // لون الكتابة فوق الخلفية الداخلية
+  inkSunken: string;
+  // حدود أوضح من الحدود العادية
+  borderStrong: string;
+  // لون التحذير/الخطأ
+  danger: string;
+  // تدرّج البانر الكبير
+  heroFrom: string;
+  heroVia: string;
+  heroTo: string;
+  heroText: string;
 }
 
 export const SEASON_PALETTES: Record<ThemeSeason, SeasonalPalette> = {
-  // الأخضر الحالي
+  // الأخضر الحالي — الوضع الافتراضي زي ما هو بالظبط
   default: {
     header: '#0B3B32',
     headerText: '#FFFFFF',
@@ -52,6 +89,15 @@ export const SEASON_PALETTES: Record<ThemeSeason, SeasonalPalette> = {
     border: 'rgba(19, 34, 30, 0.12)',
     accent: '#E6B85C',
     accentSoft: '#FDF5E3',
+    surfaceHover: '#F7FAF9',
+    surfaceSunken: '#E7EEF3',
+    inkSunken: '#334E68',
+    borderStrong: '#B8C7D3',
+    danger: '#9A3412',
+    heroFrom: '#0E7C66',
+    heroVia: '#0B6654',
+    heroTo: '#0B3B32',
+    heroText: '#FFFFFF',
   },
   // كحلي غامق + ذهبي + خلفية بنقشة فانوس خفيفة
   ramadan: {
@@ -69,6 +115,15 @@ export const SEASON_PALETTES: Record<ThemeSeason, SeasonalPalette> = {
     border: 'rgba(212, 175, 55, 0.25)',
     accent: '#F0C95A',
     accentSoft: 'rgba(240, 201, 90, 0.14)',
+    surfaceHover: 'rgba(255, 255, 255, 0.05)',
+    surfaceSunken: 'rgba(255, 255, 255, 0.07)',
+    inkSunken: '#CBD6E6',
+    borderStrong: 'rgba(212, 175, 55, 0.38)',
+    danger: '#F0A28C',
+    heroFrom: '#16284C',
+    heroVia: '#101E3A',
+    heroTo: '#081224',
+    heroText: '#F8F5EC',
   },
   // أخضر فاتح + ذهبي
   eid_fitr: {
@@ -86,6 +141,15 @@ export const SEASON_PALETTES: Record<ThemeSeason, SeasonalPalette> = {
     border: 'rgba(34, 139, 98, 0.18)',
     accent: '#E6B83E',
     accentSoft: '#FDF6DE',
+    surfaceHover: '#F5FBF8',
+    surfaceSunken: '#DBF2E7',
+    inkSunken: '#2A5A49',
+    borderStrong: '#A7D8C2',
+    danger: '#9A3412',
+    heroFrom: '#228B62',
+    heroVia: '#1A704E',
+    heroTo: '#1A6950',
+    heroText: '#FFFFFF',
   },
   // أزرق مخضر + أبيض وذهبي
   eid_adha: {
@@ -103,6 +167,15 @@ export const SEASON_PALETTES: Record<ThemeSeason, SeasonalPalette> = {
     border: 'rgba(18, 116, 130, 0.18)',
     accent: '#E0B04B',
     accentSoft: '#FCF4E0',
+    surfaceHover: '#F6FCFD',
+    surfaceSunken: '#DFF1F4',
+    inkSunken: '#275560',
+    borderStrong: '#A6D2DA',
+    danger: '#9A3412',
+    heroFrom: '#127482',
+    heroVia: '#0E5C68',
+    heroTo: '#0D4E5A',
+    heroText: '#FFFFFF',
   },
   // أسود وكحلي + فضي وذهبي
   newyear: {
@@ -120,11 +193,21 @@ export const SEASON_PALETTES: Record<ThemeSeason, SeasonalPalette> = {
     border: 'rgba(203, 213, 225, 0.24)',
     accent: '#CBD5E1',
     accentSoft: 'rgba(203, 213, 225, 0.14)',
+    surfaceHover: 'rgba(255, 255, 255, 0.05)',
+    surfaceSunken: 'rgba(255, 255, 255, 0.08)',
+    inkSunken: '#C6D2E4',
+    borderStrong: 'rgba(203, 213, 225, 0.38)',
+    danger: '#F0A28C',
+    heroFrom: '#1B2748',
+    heroVia: '#111A30',
+    heroTo: '#070A14',
+    heroText: '#F8FAFC',
   },
 };
 
 export const DEFAULT_THEME: ThemeSettings = {
   season: 'default',
+  seasonYear: null,
   primaryColor: SEASON_PALETTES.default.primary,
   accentColor: SEASON_PALETTES.default.accent,
   bannerText: '',
@@ -229,16 +312,39 @@ export function isInternalBannerLink(link: string): boolean {
   return link === '/' || /^\/[^/]/.test(link);
 }
 
+// أي قيمة غريبة أو ناقصة بترجع للوضع الافتراضي، عشان الصفحة ماتقعش أبداً
+export function normalizeSeason(value: unknown): ThemeSeason {
+  if (typeof value !== 'string') {
+    return 'default';
+  }
+  const clean = value.trim().toLowerCase().replace(/[\s-]+/g, '_');
+  if ((ALLOWED_SEASONS as readonly string[]).includes(clean)) {
+    return clean as ThemeSeason;
+  }
+  return SEASON_ALIASES[clean] ?? 'default';
+}
+
+export function normalizeSeasonYear(value: unknown): number | null {
+  const raw =
+    typeof value === 'string' && value.trim() !== '' ? Number(value.trim()) : value;
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) {
+    return null;
+  }
+  const year = Math.trunc(raw);
+  if (year < MIN_SEASON_YEAR || year > MAX_SEASON_YEAR) {
+    return null;
+  }
+  return year;
+}
+
 export function sanitizeThemeDoc(raw: unknown): ThemeSettings {
   if (!raw || typeof raw !== 'object') {
     return DEFAULT_THEME;
   }
   const record = raw as Record<string, unknown>;
 
-  const rawSeason = typeof record.season === 'string' ? record.season.trim() : '';
-  const season: ThemeSeason = (ALLOWED_SEASONS as readonly string[]).includes(rawSeason)
-    ? (rawSeason as ThemeSeason)
-    : 'default';
+  const season = normalizeSeason(record.season);
+  const seasonYear = normalizeSeasonYear(record.seasonYear);
 
   const preset = SEASON_COLOR_PRESETS[season];
 
@@ -266,6 +372,7 @@ export function sanitizeThemeDoc(raw: unknown): ThemeSettings {
 
   return {
     season,
+    seasonYear,
     primaryColor,
     accentColor,
     bannerText,
@@ -290,12 +397,19 @@ export interface ThemeCssVariables {
   '--nazzel-border': string;
   '--nazzel-accent': string;
   '--nazzel-accent-soft': string;
+  '--nazzel-surface-hover': string;
+  '--nazzel-surface-sunken': string;
+  '--nazzel-ink-sunken': string;
+  '--nazzel-border-strong': string;
+  '--nazzel-danger': string;
+  '--nazzel-hero-from': string;
+  '--nazzel-hero-via': string;
+  '--nazzel-hero-to': string;
+  '--nazzel-hero-text': string;
 }
 
 export function computeThemeCssVars(theme: ThemeSettings): ThemeCssVariables {
-  const safeSeason: ThemeSeason = (ALLOWED_SEASONS as readonly string[]).includes(theme.season)
-    ? theme.season
-    : 'default';
+  const safeSeason = normalizeSeason(theme.season);
   const palette = SEASON_PALETTES[safeSeason];
 
   return {
@@ -313,6 +427,15 @@ export function computeThemeCssVars(theme: ThemeSettings): ThemeCssVariables {
     '--nazzel-border': palette.border,
     '--nazzel-accent': palette.accent,
     '--nazzel-accent-soft': palette.accentSoft,
+    '--nazzel-surface-hover': palette.surfaceHover,
+    '--nazzel-surface-sunken': palette.surfaceSunken,
+    '--nazzel-ink-sunken': palette.inkSunken,
+    '--nazzel-border-strong': palette.borderStrong,
+    '--nazzel-danger': palette.danger,
+    '--nazzel-hero-from': palette.heroFrom,
+    '--nazzel-hero-via': palette.heroVia,
+    '--nazzel-hero-to': palette.heroTo,
+    '--nazzel-hero-text': palette.heroText,
   };
 }
 
@@ -320,13 +443,55 @@ export function applyThemeToDocument(theme: ThemeSettings): void {
   if (typeof document === 'undefined' || !document.documentElement) {
     return;
   }
-  const safeSeason: ThemeSeason = (ALLOWED_SEASONS as readonly string[]).includes(theme.season)
-    ? theme.season
-    : 'default';
+  const safeSeason = normalizeSeason(theme.season);
   const root = document.documentElement;
   root.setAttribute('data-season', safeSeason);
+
+  // السنة بتتحفظ كـ attribute كمان، عشان زينة رأس السنة (المرحلة التانية) تلاقيها في CSS
+  const seasonYear =
+    safeSeason === 'newyear' ? normalizeSeasonYear(theme.seasonYear) : null;
+  if (seasonYear === null) {
+    root.removeAttribute('data-season-year');
+  } else {
+    root.setAttribute('data-season-year', String(seasonYear));
+  }
+
   const vars = computeThemeCssVars({ ...theme, season: safeSeason });
   for (const [key, value] of Object.entries(vars)) {
     root.style.setProperty(key, value);
   }
+}
+
+export function readCachedSeason(): ThemeSeason {
+  if (typeof window === 'undefined') {
+    return 'default';
+  }
+  try {
+    return normalizeSeason(window.localStorage.getItem(SEASON_STORAGE_KEY));
+  } catch {
+    return 'default';
+  }
+}
+
+export function cacheSeason(season: ThemeSeason): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  try {
+    window.localStorage.setItem(SEASON_STORAGE_KEY, normalizeSeason(season));
+  } catch {
+    // التخزين المحلي مقفول (وضع التصفح الخاص مثلاً) — بنكمل عادي من غير كاش
+  }
+}
+
+// الثيم اللي بنرسم بيه أول لحظة، قبل ما إعدادات Firestore توصل
+export function getInitialTheme(): ThemeSettings {
+  const season = readCachedSeason();
+  return {
+    ...DEFAULT_THEME,
+    season,
+    seasonYear: null,
+    primaryColor: SEASON_COLOR_PRESETS[season].primaryColor,
+    accentColor: SEASON_COLOR_PRESETS[season].accentColor,
+  };
 }

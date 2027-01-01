@@ -14,6 +14,7 @@ import { HomeView } from './components/HomeView';
 import { LandingView } from './components/LandingView';
 import { LoginView } from './components/LoginView';
 import { SeasonBanner } from './components/SeasonBanner';
+import { SeasonDecor } from './components/SeasonDecor';
 import { loadPublishedApps } from './services/appsService';
 import {
   loadUserProfile,
@@ -35,7 +36,12 @@ import {
   type DownloadAccessResult,
 } from './utils/access';
 import { buildHashRoute, isSafeHttpUrl, parseRoute } from './utils/apps';
-import { DEFAULT_THEME, applyThemeToDocument, type ThemeSettings } from './utils/theme';
+import {
+  applyThemeToDocument,
+  cacheSeason,
+  getInitialTheme,
+  type ThemeSettings,
+} from './utils/theme';
 
 interface DownloadGateState {
   state: Exclude<DownloadAccessResult, { status: 'allowed' }>;
@@ -54,7 +60,7 @@ function NazzelShell() {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [downloadGate, setDownloadGate] = useState<DownloadGateState | null>(null);
-  const [theme, setTheme] = useState<ThemeSettings>(DEFAULT_THEME);
+  const [theme, setTheme] = useState<ThemeSettings>(getInitialTheme);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -112,10 +118,11 @@ function NazzelShell() {
   }, [authReady, fetchApps]);
 
   useEffect(() => {
-    applyThemeToDocument(DEFAULT_THEME);
+    applyThemeToDocument(getInitialTheme());
     const unsubscribe = subscribeThemeSettings((result) => {
       setTheme(result.theme);
       applyThemeToDocument(result.theme);
+      cacheSeason(result.theme.season);
       if (result.theme.bannerActive) {
         setBannerDismissed(false);
       }
@@ -286,6 +293,8 @@ function NazzelShell() {
 
   return (
     <div className="flex min-h-screen flex-col bg-transparent text-[var(--nazzel-text)]">
+      <SeasonDecor season={theme.season} seasonYear={theme.seasonYear} />
+
       {!bannerDismissed && theme.bannerActive && theme.bannerText && (
         <SeasonBanner
           theme={theme}

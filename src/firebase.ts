@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { browserLocalPersistence, getAuth, initializeAuth } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
@@ -9,7 +9,20 @@ export const db =
   firebaseConfig.firestoreDatabaseId !== '(default)'
     ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
     : getFirestore(app);
-export const auth = getAuth(app);
+/**
+ * بنستخدم تخزين المتصفح المحلي بدل IndexedDB عن قصد:
+ * نسخة Firebase الحالية بترمي DB_TIMEOUT لو حفظ الجلسة في IndexedDB
+ * خد أكتر من ٢.٥ ثانية، وده بيحصل على موبايلات وشبكات بطيئة.
+ */
+function createAuth() {
+  try {
+    return initializeAuth(app, { persistence: browserLocalPersistence });
+  } catch {
+    return getAuth(app);
+  }
+}
+
+export const auth = createAuth();
 
 export enum OperationType {
   CREATE = 'create',

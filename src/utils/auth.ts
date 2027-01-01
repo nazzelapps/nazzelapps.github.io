@@ -153,6 +153,12 @@ export function mapFirebaseAuthError(error: unknown): string {
       return 'محاولات كتير — انتظر شوية وجرّب تاني.';
     case 'auth/user-disabled':
       return 'تم إيقاف هذا الحساب.';
+    case 'auth/internal-error':
+    case 'auth/timeout':
+      // IndexedDB بيرمي DB_TIMEOUT لو حفظ الجلسة اتأخر — الرسالة تبقى مفهومة.
+      return combined.includes('db_timeout')
+        ? 'المتصفح اتأخر في حفظ الجلسة — جرّب تاني.'
+        : 'حصل خطأ مؤقت من Firebase — جرّب تاني.';
     case 'auth/requires-recent-login':
       return 'لأسباب أمنية، سجّل الخروج وادخل تاني ثم غيّر كلمة المرور.';
     default:

@@ -15,11 +15,43 @@
   --nazzel-border: rgba(19, 34, 30, 0.12);
   --nazzel-accent: #E6B85C;
   --nazzel-accent-soft: #FDF5E3;
+  --nazzel-surface-hover: #F7FAF9;
+  --nazzel-surface-sunken: #E7EEF3;
+  --nazzel-ink-sunken: #334E68;
+  --nazzel-border-strong: #B8C7D3;
+  --nazzel-danger: #9A3412;
+  --nazzel-hero-from: #0E7C66;
+  --nazzel-hero-via: #0B6654;
+  --nazzel-hero-to: #0B3B32;
+  --nazzel-hero-text: #FFFFFF;
+  --nazzel-decor: var(--nazzel-accent);
+  --nazzel-decor-opacity: 0;
   --nazzel-page-pattern: none;
 }
 
 :root[data-season="ramadan"] {
   --nazzel-page-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120' fill='none'%3E%3Cg stroke='%23D4AF37' stroke-opacity='0.14' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M60 8v10'/%3E%3Cpath d='M52 24h16l-2 5H54z'/%3E%3Cpath d='M50 29c-4 7-4 18 0 25l6 6h8l6-6c4-7 4-18 0-25z'/%3E%3Cpath d='M55 60l5 7 5-7'/%3E%3Ccircle cx='60' cy='41' r='4' fill='%23F0C95A' fill-opacity='0.08' stroke='none'/%3E%3Cpath d='M22 76l2 5 5 .5-3.8 3.2 1.2 4.8L22 87l-4.4 2.5 1.2-4.8L15 81.5l5-.5z' stroke-opacity='0.11'/%3E%3Cpath d='M98 78a9 9 0 1 0 6 14 7 7 0 1 1-6-14z' stroke-opacity='0.11'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+:root[data-season="eid_fitr"] {
+  /* مفاتيح زينة عيد الفطر — المرحلة التانية: فرحة ومصلّين وشخصيات كرتونية */
+  --nazzel-page-pattern: none;
+  --nazzel-decor: var(--nazzel-accent);
+  --nazzel-decor-opacity: 0;
+}
+
+:root[data-season="eid_adha"] {
+  /* مفاتيح زينة عيد الأضحى — المرحلة التانية: الخروف */
+  --nazzel-page-pattern: none;
+  --nazzel-decor: var(--nazzel-accent);
+  --nazzel-decor-opacity: 0;
+}
+
+:root[data-season="newyear"] {
+  /* مفاتيح زينة رأس السنة — المرحلة التانية: أرقام السنة بتتحرك زي احتفالات جوجل */
+  --nazzel-page-pattern: none;
+  --nazzel-decor: var(--nazzel-accent);
+  --nazzel-decor-opacity: 0;
 }
 
 @theme {
@@ -41,6 +73,12 @@
   --color-nazzel-muted: var(--nazzel-muted);
   --color-nazzel-line: var(--nazzel-border);
   --color-nazzel-border: var(--nazzel-border);
+  --color-nazzel-surface-hover: var(--nazzel-surface-hover);
+  --color-nazzel-surface-sunken: var(--nazzel-surface-sunken);
+  --color-nazzel-ink-sunken: var(--nazzel-ink-sunken);
+  --color-nazzel-border-strong: var(--nazzel-border-strong);
+  --color-nazzel-danger: var(--nazzel-danger);
+  --color-nazzel-hero-text: var(--nazzel-hero-text);
 }
 
 @layer base {
@@ -90,7 +128,8 @@
 }
 
 .nazzel-hero-banner {
-  background: linear-gradient(135deg, var(--nazzel-primary) 0%, var(--nazzel-primary-hover) 52%, var(--nazzel-header) 100%);
+  background: linear-gradient(135deg, var(--nazzel-hero-from) 0%, var(--nazzel-hero-via) 52%, var(--nazzel-hero-to) 100%);
+  color: var(--nazzel-hero-text);
   border: 1px solid var(--nazzel-border);
   border-radius: 14px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.2);
@@ -103,6 +142,15 @@
     linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px;
+}
+
+.nazzel-season-decor {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: var(--nazzel-decor-opacity);
 }
 
 .no-scrollbar::-webkit-scrollbar {

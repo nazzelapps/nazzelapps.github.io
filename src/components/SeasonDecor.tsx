@@ -82,7 +82,7 @@ const NEW_YEAR_STYLES = `
   align-items: center;
   justify-content: center;
   gap: clamp(0.55rem, 1.5vw, 1.25rem);
-  padding: 0 6vw;
+  padding: 0 6vw clamp(1.5rem, 9vh, 6rem);
   text-align: center;
   transition: opacity 700ms ease, visibility 700ms ease;
 }
@@ -129,13 +129,12 @@ const NEW_YEAR_STYLES = `
 
 .nazzel-ny-digits {
   display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.7vw, 1.4rem);
   direction: ltr;
-  font-weight: 800;
-  font-size: clamp(4rem, 16vw, 10.5rem);
-  line-height: 0.92;
-  letter-spacing: -0.05em;
   filter: drop-shadow(
-    0 12px 38px color-mix(in srgb, var(--nazzel-accent) 30%, transparent)
+    0 16px 34px color-mix(in srgb, var(--nazzel-accent) 26%, transparent)
   );
 }
 
@@ -144,33 +143,107 @@ const NEW_YEAR_STYLES = `
   display: none;
 }
 
+/* كل رقم بقى بالونة: جسم بيضاوي + لمعة + عقدة + خيط متعرّج */
 .nazzel-ny-digit {
-  display: inline-block;
-  transform-origin: 50% 82%;
-  background-image:
+  --ny-bw: clamp(3.9rem, 15vw, 6.8rem);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 88%;
+  will-change: transform, opacity;
+}
+
+.nazzel-ny-balloon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--ny-bw);
+  height: calc(var(--ny-bw) * 1.14);
+  border-radius: 50% 50% 47% 47% / 45% 45% 55% 55%;
+  background:
     radial-gradient(
-      120% 86% at 30% 18%,
-      rgba(255, 255, 255, 0.98) 0%,
-      rgba(255, 255, 255, 0.3) 24%,
-      transparent 44%
-    ),
-    radial-gradient(
-      86% 58% at 72% 88%,
-      color-mix(in srgb, var(--nazzel-accent) 58%, #ffffff) 0%,
-      transparent 52%
+      74% 58% at 74% 86%,
+      color-mix(in srgb, var(--nazzel-primary) 86%, #3b2407) 0%,
+      transparent 58%
     ),
     linear-gradient(
-      180deg,
-      #ffffff 0%,
-      var(--nazzel-accent) 46%,
-      var(--nazzel-primary) 100%
+      168deg,
+      color-mix(in srgb, var(--nazzel-accent) 58%, #ffffff) 0%,
+      var(--nazzel-accent) 34%,
+      var(--nazzel-primary) 84%
     );
-  background-size: 210% 210%, 100% 100%, 100% 100%;
-  background-position: 26% 16%, 0 0, 0 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  will-change: transform, background-position;
+  box-shadow:
+    inset -6px -13px 22px color-mix(in srgb, var(--nazzel-primary) 52%, #3b2407),
+    inset 7px 9px 18px rgba(255, 255, 255, 0.4),
+    0 12px 26px color-mix(in srgb, var(--nazzel-primary) 24%, transparent);
+  transform-origin: 50% 76%;
+}
+
+.nazzel-ny-gloss {
+  position: absolute;
+  top: 7%;
+  left: 11%;
+  width: 44%;
+  height: 30%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.4) 46%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  transform: rotate(-24deg);
+  filter: blur(0.6px);
+}
+
+.nazzel-ny-gloss::after {
+  content: "";
+  position: absolute;
+  right: -56%;
+  bottom: -118%;
+  width: 36%;
+  height: 32%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.5), transparent 72%);
+}
+
+.nazzel-ny-num {
+  position: relative;
+  z-index: 1;
+  font-size: calc(var(--ny-bw) * 0.56);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--nazzel-primary) 32%, #22160a);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.nazzel-ny-knot {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: calc(var(--ny-bw) * 0.11);
+  height: calc(var(--ny-bw) * 0.09);
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--nazzel-primary) 80%, #3b2407);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.nazzel-ny-string {
+  width: calc(var(--ny-bw) * 0.24);
+  height: calc(var(--ny-bw) * 0.62);
+  margin-top: 5px;
+  overflow: visible;
+  transform-origin: 50% 0%;
+  opacity: 0.72;
+}
+
+.nazzel-ny-string path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--nazzel-accent) 58%, var(--nazzel-muted));
+  stroke-width: 1.5;
+  stroke-linecap: round;
 }
 
 .nazzel-ny[data-phase="inflate"] .nazzel-ny-digit {
@@ -178,12 +251,32 @@ const NEW_YEAR_STYLES = `
   animation-delay: calc(var(--ny-index, 0) * 85ms);
 }
 
-.nazzel-ny[data-phase="pop"] .nazzel-ny-digit {
-  animation: nyBurst 200ms cubic-bezier(0.3, 0, 0.8, 0.4) forwards;
+.nazzel-ny[data-phase="inflate"] .nazzel-ny-balloon {
+  animation: nyWobble 820ms ease-in-out infinite alternate;
+  animation-delay: calc(var(--ny-index, 0) * 85ms + 260ms);
 }
 
-.nazzel-ny[data-phase="calm"] .nazzel-ny-digit {
+.nazzel-ny[data-phase="inflate"] .nazzel-ny-string {
+  animation: nySway 2.8s ease-in-out infinite alternate;
+  animation-delay: calc(var(--ny-index, 0) * 85ms + 600ms);
+}
+
+.nazzel-ny[data-phase="pop"] .nazzel-ny-digit {
+  animation: nyBurst 220ms cubic-bezier(0.3, 0, 0.8, 0.4) forwards;
+}
+
+.nazzel-ny[data-phase="pop"] .nazzel-ny-balloon,
+.nazzel-ny[data-phase="pop"] .nazzel-ny-string,
+.nazzel-ny[data-phase="calm"] .nazzel-ny-digit,
+.nazzel-ny[data-phase="calm"] .nazzel-ny-balloon,
+.nazzel-ny[data-phase="calm"] .nazzel-ny-string {
   animation: none;
+}
+
+@media (max-width: 640px) {
+  .nazzel-ny-digit {
+    --ny-bw: clamp(3.5rem, 15.5vw, 4.6rem);
+  }
 }
 
 .nazzel-ny-flash {
@@ -301,50 +394,63 @@ const NEW_YEAR_STYLES = `
 @keyframes nyBalloon {
   0% {
     opacity: 0;
-    transform: scale(0.16, 0.1) rotate(var(--ny-tilt, 0deg));
-    filter: blur(7px);
-    background-position: 26% 16%, 0 0, 0 0;
+    transform: scale(0.18, 0.14) rotate(var(--ny-tilt, 0deg));
+    filter: blur(6px);
   }
-  30% {
+  26% {
     opacity: 1;
-    transform: scale(0.58, 0.46) rotate(calc(var(--ny-tilt, 0deg) * 0.7));
+    transform: scale(0.52, 0.44) rotate(calc(var(--ny-tilt, 0deg) * 0.6));
     filter: blur(0);
   }
-  52% {
-    transform: scale(0.86, 0.78) rotate(calc(var(--ny-tilt, 0deg) * 1.2));
+  50% {
+    transform: scale(0.84, 0.8) rotate(calc(var(--ny-tilt, 0deg) * 1.15));
   }
   68% {
-    transform: scale(1.03, 0.94) rotate(calc(var(--ny-tilt, 0deg) * 0.4));
+    transform: scale(1.05, 0.97) rotate(calc(var(--ny-tilt, 0deg) * 0.5));
   }
-  80% {
-    transform: scale(0.96, 1.04) rotate(calc(var(--ny-tilt, 0deg) * 1.1));
-  }
-  90% {
-    transform: scale(1.05, 0.99) rotate(calc(var(--ny-tilt, 0deg) * 0.7));
+  82% {
+    transform: scale(0.97, 1.03) rotate(calc(var(--ny-tilt, 0deg) * 1.05));
   }
   100% {
     opacity: 1;
-    transform: scale(1.1, 1.08) rotate(var(--ny-tilt, 0deg));
+    transform: scale(1.06, 1.04) rotate(var(--ny-tilt, 0deg));
     filter: blur(0);
-    background-position: 78% 64%, 0 0, 0 0;
+  }
+}
+
+@keyframes nyWobble {
+  from {
+    transform: scale(0.985, 1.02) skewX(-1.3deg);
+  }
+  to {
+    transform: scale(1.02, 0.975) skewX(1.3deg);
+  }
+}
+
+@keyframes nySway {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 3deg;
   }
 }
 
 @keyframes nyBurst {
   0% {
     opacity: 1;
-    transform: scale(1.1, 1.08);
+    transform: scale(1.06, 1.04);
     filter: blur(0);
   }
-  55% {
-    opacity: 0.85;
-    transform: scale(1.28, 1.26);
-    filter: blur(1px);
+  45% {
+    opacity: 1;
+    transform: scale(1.16, 1.14);
+    filter: blur(0);
   }
   100% {
     opacity: 0;
-    transform: scale(1.5, 1.48);
-    filter: blur(14px);
+    transform: scale(1.34, 1.3);
+    filter: blur(12px);
   }
 }
 
@@ -435,6 +541,8 @@ const NEW_YEAR_STYLES = `
   }
 
   .nazzel-ny-digit,
+  .nazzel-ny-balloon,
+  .nazzel-ny-string,
   .nazzel-ny-greet-big,
   .nazzel-ny-greet-small,
   .nazzel-ny-rule,
@@ -488,8 +596,9 @@ function prefersReducedMotion(): boolean {
 /**
  * طبقة زينة الموسم.
  *
- * رأس السنة (newyear): أرقام السنة بتتنفخ زي البالون (كبر تدريجي + تمدد غير متساوي
- * ولمعة بتلف على السطح)، وبعدها بتفرقع مرة واحدة بوميض صغير وشرايط زينة بتتطاير
+ * رأس السنة (newyear): أرقام السنة مرسومة كبالونات حقيقية (جسم بيضاوي بلمعة وعقدة
+ * وخيط متعرّج)، وبتتنفخ من صغيرة لحجمها الكامل مع اهتزاز مطاطي، وبعدها بتفرقع
+ * مرة واحدة بوميض صغير وشرايط زينة بتتطاير
  * وتنزل، وتظهر رسالة التهنئة. الشارة الصغيرة بالسنة بتفضل في الركن.
  *
  * الاحتفال بيظهر مرة واحدة في كل جلسة (sessionStorage). لو المستخدم مفعّل
@@ -575,7 +684,19 @@ export function SeasonDecor({ season, seasonYear }: SeasonDecorProps) {
                             } as CSSProperties
                           }
                         >
-                          {digit}
+                          <span className="nazzel-ny-balloon">
+                            <span className="nazzel-ny-gloss" />
+                            <span className="nazzel-ny-num">{digit}</span>
+                            <span className="nazzel-ny-knot" />
+                          </span>
+                          <svg
+                            className="nazzel-ny-string"
+                            viewBox="0 0 24 62"
+                            preserveAspectRatio="xMidYMid meet"
+                            focusable="false"
+                          >
+                            <path d="M12 0 C 6 10, 20 20, 12 31 C 5 41, 18 50, 12 62" />
+                          </svg>
                         </span>
                       ))}
                   </div>

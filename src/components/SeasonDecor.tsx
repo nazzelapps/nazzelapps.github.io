@@ -42,6 +42,309 @@ const CONFETTI_COLORS = [
   'color-mix(in srgb, var(--nazzel-primary) 62%, var(--nazzel-text))',
 ];
 
+// ---------- ثلج راس السنة ----------
+const nzRand = (seed: number): number => {
+  const x = Math.sin(seed * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+const round1 = (value: number): number => Math.round(value * 10) / 10;
+
+const SNOW_FLAKES = Array.from({ length: 46 }, (_, index) => ({
+  left: round1(nzRand(index + 1) * 100),
+  top: round1(8 + nzRand(index + 61) * 84),
+  size: round1(2 + nzRand(index + 11) * 3.4),
+  duration: round1(16 + nzRand(index + 21) * 14),
+  delay: round1(-nzRand(index + 31) * 30),
+  drift: Math.round((nzRand(index + 41) - 0.5) * 90),
+  opacity: round1(0.34 + nzRand(index + 51) * 0.46),
+}));
+
+const SKIERS = [
+  { top: '13vh', width: 58, duration: 27, delay: 0 },
+  { top: '16vh', width: 46, duration: 36, delay: 9 },
+  { top: '18.5vh', width: 38, duration: 46, delay: 18 },
+];
+
+const WINTER_STYLES = `
+.nazzel-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 24;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.nazzel-snow-flake {
+  position: absolute;
+  top: -12vh;
+  left: var(--nz-left, 0%);
+  width: var(--nz-size, 3px);
+  height: var(--nz-size, 3px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #ffffff 0%,
+    color-mix(in srgb, #ffffff 74%, var(--nazzel-accent)) 64%,
+    color-mix(in srgb, #ffffff 52%, var(--nazzel-accent)) 100%
+  );
+  opacity: var(--nz-op, 0.6);
+  animation: nzSnowFall var(--nz-dur, 20s) linear infinite;
+  animation-delay: var(--nz-delay, 0s);
+  will-change: transform;
+}
+
+.nazzel-snow-skiers {
+  position: absolute;
+  inset: 0;
+  transition: opacity 600ms ease;
+}
+
+.nazzel-snow-skiers[data-dim="true"] {
+  opacity: 0;
+}
+
+.nazzel-ski {
+  position: absolute;
+  top: var(--sk-top, 13vh);
+  left: 0;
+  width: var(--sk-w, 58px);
+  color: color-mix(in srgb, #ffffff 86%, var(--nazzel-accent));
+  opacity: 0;
+  filter: drop-shadow(0 3px 9px rgba(3, 8, 18, 0.45));
+  animation: nzSki var(--sk-dur, 30s) linear infinite;
+  animation-delay: var(--sk-delay, 0s);
+}
+
+.nazzel-ski svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@keyframes nzSnowFall {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(var(--nz-drift, 0px), 126vh, 0);
+  }
+}
+
+@keyframes nzSki {
+  0% {
+    transform: translate3d(-14vw, 0, 0);
+    opacity: 0;
+  }
+  7% {
+    opacity: 0.95;
+  }
+  88% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(var(--sk-end, 60vw), var(--sk-rise, 2vh), 0);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .nazzel-ski {
+    --sk-end: 104vw;
+    --sk-rise: 0vh;
+    width: calc(var(--sk-w, 58px) * 0.78);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nazzel-snow-flake {
+    animation: none;
+    top: var(--nz-top, 20%);
+  }
+
+  .nazzel-ski {
+    animation: none;
+    opacity: 0.9;
+    transform: translate3d(var(--sk-static, 8vw), 0, 0);
+  }
+}
+
+/* لمسة شتوية على الصفحة كلها — الموسم ده بس */
+:root[data-season="newyear"] .nazzel-card,
+:root[data-season="newyear"] .nazzel-hero-banner {
+  position: relative;
+  border-color: color-mix(in srgb, #ffffff 18%, var(--nazzel-border));
+}
+
+:root[data-season="newyear"] .nazzel-card::before,
+:root[data-season="newyear"] .nazzel-hero-banner::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 8px;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 130% at 14% 0%, rgba(255, 255, 255, 0.5) 0%, transparent 70%),
+    radial-gradient(60% 130% at 46% 0%, rgba(255, 255, 255, 0.38) 0%, transparent 68%),
+    radial-gradient(70% 130% at 82% 0%, rgba(255, 255, 255, 0.46) 0%, transparent 70%);
+  opacity: 0.85;
+}
+
+:root[data-season="newyear"] .nazzel-shimmer-btn,
+:root[data-season="newyear"] div:has(> .nazzel-shimmer-btn) > button:not(.nazzel-shimmer-btn) {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, #ffffff 58%, var(--nazzel-accent));
+  background-image: linear-gradient(
+    180deg,
+    rgba(214, 233, 250, 0.85) 0%,
+    rgba(214, 233, 250, 0.32) 24%,
+    rgba(214, 233, 250, 0) 56%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 12px 28px rgba(3, 8, 18, 0.28);
+}
+
+:root[data-season="newyear"] .nazzel-shimmer-btn::before,
+:root[data-season="newyear"] div:has(> .nazzel-shimmer-btn) > button:not(.nazzel-shimmer-btn)::before {
+  content: "";
+  position: absolute;
+  inset-inline: 5%;
+  top: 0;
+  height: 6px;
+  z-index: 2;
+  border-radius: 999px;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 100% at 22% 0%, rgba(214, 233, 250, 0.98) 0%, transparent 72%),
+    radial-gradient(55% 100% at 62% 0%, rgba(226, 240, 252, 0.92) 0%, transparent 70%),
+    radial-gradient(45% 100% at 88% 0%, rgba(219, 236, 251, 0.95) 0%, transparent 74%);
+}
+
+:root[data-season="newyear"] header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.5) 18%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.5) 82%,
+    transparent 100%
+  );
+}
+
+:root[data-season="newyear"] h1,
+:root[data-season="newyear"] h2 {
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.07),
+    0 12px 34px color-mix(in srgb, var(--nazzel-accent) 16%, transparent);
+}
+`;
+
+function SkierMark({ id }: { id: string }) {
+  return (
+    <svg viewBox="0 0 76 46" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
+          <stop offset="100%" stopColor="currentColor" stopOpacity="0.5" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M3 34.5C10 33 17 34 25 34.5"
+        fill="none"
+        stroke={`url(#${id})`}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M44 22l-6 8-4 4" />
+        <path d="M44 22l3 8 4 4.5" />
+        <path d="M44 22l6-9" />
+        <path d="M49.5 16.5l6.5 3.5" />
+        <path d="M26 34.5l26 1.5" />
+        <path d="M28 39l26 1.5" />
+      </g>
+      <circle cx="51.5" cy="10" r="3.1" fill="currentColor" />
+      <path
+        d="M56 20l2 12"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        opacity="0.75"
+      />
+    </svg>
+  );
+}
+
+function SnowLayer({ dim }: { dim: boolean }) {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <div className="nazzel-snow" aria-hidden="true">
+      {SNOW_FLAKES.map((flake, index) => (
+        <span
+          key={index}
+          className="nazzel-snow-flake"
+          style={
+            {
+              '--nz-left': `${flake.left}%`,
+              '--nz-top': `${flake.top}%`,
+              '--nz-size': `${flake.size}px`,
+              '--nz-dur': `${flake.duration}s`,
+              '--nz-delay': `${flake.delay}s`,
+              '--nz-drift': `${flake.drift}px`,
+              '--nz-op': flake.opacity,
+            } as CSSProperties
+          }
+        />
+      ))}
+
+      <div className="nazzel-snow-skiers" data-dim={dim || scrolled ? 'true' : 'false'}>
+        {SKIERS.map((skier, index) => (
+          <span
+            key={index}
+            className="nazzel-ski"
+            style={
+              {
+                '--sk-top': skier.top,
+                '--sk-w': `${skier.width}px`,
+                '--sk-dur': `${skier.duration}s`,
+                '--sk-delay': `${skier.delay}s`,
+                '--sk-static': `${12 + index * 26}vw`,
+              } as CSSProperties
+            }
+          >
+            <SkierMark id={`nzSkierTrail${index}`} />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const NEW_YEAR_STYLES = `
 .nazzel-season-decor.nazzel-season-decor--newyear {
   opacity: 1;
@@ -1608,6 +1911,8 @@ export function SeasonDecor({ season, seasonYear }: SeasonDecorProps) {
       {isNewYear && (
         <>
           <style>{NEW_YEAR_STYLES}</style>
+          <style>{WINTER_STYLES}</style>
+          <SnowLayer dim={phase !== 'idle' && phase !== 'done'} />
           <div className="nazzel-ny" data-phase={phase}>
             <div className="nazzel-ny-aura" />
 

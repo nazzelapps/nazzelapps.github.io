@@ -1,21 +1,42 @@
-import { ArrowRight, Check, Download, Star } from 'lucide-react';
-import type { AppEntry } from '../types/app';
+import type { User } from 'firebase/auth';
+import { ArrowRight, Check, Download } from 'lucide-react';
+import type {
+  AppEntry,
+  AppRatingSummary,
+  UserProfile,
+} from '../types/app';
 import {
   formatDownloadsCount,
   formatPlatforms,
-  formatRating,
   formatSizeMb,
   formatUpdatedAt,
 } from '../utils/apps';
+import { formatRatingAverage, formatReviewCount } from '../utils/reviews';
 import { AppIcon } from './AppIcon';
+import { ReviewsSection } from './ReviewsSection';
+import { StarRating } from './StarRating';
 
 interface AppDetailViewProps {
   app: AppEntry | undefined;
+  rating?: AppRatingSummary;
+  currentUser: User | null;
+  userProfile: UserProfile | null;
   onBack: () => void;
   onDownload: (app: AppEntry) => void;
+  onGoToLogin: () => void;
+  onReviewsChanged: () => void;
 }
 
-export function AppDetailView({ app, onBack, onDownload }: AppDetailViewProps) {
+export function AppDetailView({
+  app,
+  rating,
+  currentUser,
+  userProfile,
+  onBack,
+  onDownload,
+  onGoToLogin,
+  onReviewsChanged,
+}: AppDetailViewProps) {
   if (!app) {
     return null;
   }
@@ -56,13 +77,23 @@ export function AppDetailView({ app, onBack, onDownload }: AppDetailViewProps) {
               {app.nameEn ? ` · ${app.nameEn}` : ''}
             </p>
             <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold text-nazzel-text tabular-nums">
-              <span className="inline-flex items-center gap-1">
-                <Star
-                  className="h-4 w-4 fill-[#F59E0B] text-[#F59E0B]"
-                  aria-hidden="true"
-                />
-                <span>{formatRating(app.rating)}</span>
-              </span>
+              {rating && rating.count > 0 ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <StarRating
+                    value={rating.average}
+                    size="md"
+                    label={`متوسط التقييم ${formatRatingAverage(rating.average)} من 5`}
+                  />
+                  <span>{formatRatingAverage(rating.average)}</span>
+                  <span className="font-normal text-nazzel-muted">
+                    ({formatReviewCount(rating.count)})
+                  </span>
+                </span>
+              ) : (
+                <span className="font-normal text-nazzel-muted">
+                  لا تقييمات بعد
+                </span>
+              )}
               <span aria-hidden="true" className="text-nazzel-muted">
                 ·
               </span>
@@ -142,6 +173,14 @@ export function AppDetailView({ app, onBack, onDownload }: AppDetailViewProps) {
             </ul>
           </section>
         )}
+
+        <ReviewsSection
+          app={app}
+          currentUser={currentUser}
+          userProfile={userProfile}
+          onGoToLogin={onGoToLogin}
+          onReviewsChanged={onReviewsChanged}
+        />
       </article>
     </div>
   );

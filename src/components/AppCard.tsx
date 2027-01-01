@@ -1,22 +1,33 @@
-import { Download, Star } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import type { AppEntry } from '../types/app';
+import type { AppEntry, AppRatingSummary } from '../types/app';
 import {
   formatDownloadsCount,
   formatPlatforms,
-  formatRating,
   formatSizeMb,
 } from '../utils/apps';
+import {
+  formatRatingAverage,
+  formatReviewCountShort,
+} from '../utils/reviews';
 import { AppIcon } from './AppIcon';
+import { StarRating } from './StarRating';
 
 interface AppCardProps {
   app: AppEntry;
   index: number;
+  rating?: AppRatingSummary;
   onSelect: (appId: string) => void;
   onDownload: (app: AppEntry) => void;
 }
 
-export function AppCard({ app, index, onSelect, onDownload }: AppCardProps) {
+export function AppCard({
+  app,
+  index,
+  rating,
+  onSelect,
+  onDownload,
+}: AppCardProps) {
   const { ref, visible } = useScrollReveal<HTMLElement>(Math.min(index * 55, 220));
 
   return (
@@ -62,11 +73,23 @@ export function AppCard({ app, index, onSelect, onDownload }: AppCardProps) {
           </p>
 
           <div className="mt-2 flex items-center gap-1.5 text-[13px] font-semibold text-nazzel-text tabular-nums">
-            <Star
-              className="h-3.5 w-3.5 fill-[#F59E0B] text-[#F59E0B]"
-              aria-hidden="true"
-            />
-            <span>{formatRating(app.rating)}</span>
+            {rating && rating.count > 0 ? (
+              <>
+                <StarRating
+                  value={rating.average}
+                  size="sm"
+                  label={`متوسط التقييم ${formatRatingAverage(rating.average)} من 5`}
+                />
+                <span>{formatRatingAverage(rating.average)}</span>
+                <span className="font-normal text-nazzel-muted">
+                  ({formatReviewCountShort(rating.count)})
+                </span>
+              </>
+            ) : (
+              <span className="text-[12px] font-normal text-nazzel-muted">
+                لا تقييمات بعد
+              </span>
+            )}
           </div>
         </div>
       </div>

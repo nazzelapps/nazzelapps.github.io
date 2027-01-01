@@ -1,5 +1,10 @@
 import { AlertCircle, Monitor, RefreshCw, SearchX, Smartphone } from 'lucide-react';
-import type { AppEntry, CategoryFilter, PlatformFilter } from '../types/app';
+import type {
+  AppEntry,
+  CategoryFilter,
+  PlatformFilter,
+  RatingSummaryMap,
+} from '../types/app';
 import {
   computePlatformStats,
   filterApps,
@@ -12,6 +17,7 @@ import { StatsBar } from './StatsBar';
 
 interface HomeViewProps {
   apps: AppEntry[];
+  ratings: RatingSummaryMap;
   loading: boolean;
   error: string | null;
   searchQuery: string;
@@ -27,6 +33,7 @@ interface HomeViewProps {
 
 export function HomeView({
   apps,
+  ratings,
   loading,
   error,
   searchQuery,
@@ -59,6 +66,7 @@ export function HomeView({
           {featuredApps.length > 0 && (
             <FeaturedHero
               apps={featuredApps}
+              ratings={ratings}
               onDownload={onDownloadApp}
               onDetails={onSelectApp}
             />
@@ -189,6 +197,7 @@ export function HomeView({
                   key={app.id}
                   app={app}
                   index={index}
+                  rating={ratings[app.id]}
                   onSelect={onSelectApp}
                   onDownload={onDownloadApp}
                 />

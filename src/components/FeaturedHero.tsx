@@ -1,21 +1,31 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Download, Star } from 'lucide-react';
-import type { AppEntry } from '../types/app';
+import { ArrowLeft, Download } from 'lucide-react';
+import type { AppEntry, RatingSummaryMap } from '../types/app';
 import {
   formatDownloadsCount,
   formatPlatforms,
-  formatRating,
   formatSizeMb,
 } from '../utils/apps';
+import {
+  formatRatingAverage,
+  formatReviewCountShort,
+} from '../utils/reviews';
 import { AppIcon } from './AppIcon';
+import { StarRating } from './StarRating';
 
 interface FeaturedHeroProps {
   apps: AppEntry[];
+  ratings?: RatingSummaryMap;
   onDownload: (app: AppEntry) => void;
   onDetails: (appId: string) => void;
 }
 
-export function FeaturedHero({ apps, onDownload, onDetails }: FeaturedHeroProps) {
+export function FeaturedHero({
+  apps,
+  ratings,
+  onDownload,
+  onDetails,
+}: FeaturedHeroProps) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
@@ -83,11 +93,21 @@ export function FeaturedHero({ apps, onDownload, onDetails }: FeaturedHeroProps)
 
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-white/90 tabular-nums">
                 <span className="inline-flex items-center gap-1.5 font-semibold">
-                  <Star
-                    className="h-4 w-4 fill-[#FBBF24] text-[#FBBF24]"
-                    aria-hidden="true"
-                  />
-                  <span>{formatRating(app.rating)}</span>
+                  {ratings && ratings[app.id] && ratings[app.id].count > 0 ? (
+                    <>
+                      <StarRating
+                        value={ratings[app.id].average}
+                        size="md"
+                        label={`متوسط التقييم ${formatRatingAverage(ratings[app.id].average)} من 5`}
+                      />
+                      <span>{formatRatingAverage(ratings[app.id].average)}</span>
+                      <span className="font-normal text-white/70">
+                        ({formatReviewCountShort(ratings[app.id].count)})
+                      </span>
+                    </>
+                  ) : (
+                    <span className="font-normal text-white/80">لا تقييمات بعد</span>
+                  )}
                 </span>
                 <span aria-hidden="true" className="text-white/40">
                   ·

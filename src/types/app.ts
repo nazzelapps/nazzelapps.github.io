@@ -82,6 +82,26 @@ export interface DeveloperAppInput {
   featuresText: string;
 }
 
+export interface AppReview {
+  id: string;
+  appId: string;
+  userId: string;
+  userName: string;
+  userPhotoUrl?: string;
+  rating: number;
+  text: string;
+  createdAt: Date | null;
+  updatedAt: Date | null;
+}
+
+export interface AppRatingSummary {
+  appId: string;
+  average: number;
+  count: number;
+}
+
+export type RatingSummaryMap = Record<string, AppRatingSummary>;
+
 export type RouteState =
   | { view: 'landing' }
   | { view: 'apps' }

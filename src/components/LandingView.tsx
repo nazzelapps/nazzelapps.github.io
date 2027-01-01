@@ -9,21 +9,26 @@ import {
   Star,
 } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import type { AppEntry } from '../types/app';
+import type { AppEntry, RatingSummaryMap } from '../types/app';
 import {
   computePlatformStats,
   formatDownloadsCount,
-  formatRating,
   formatSizeMb,
   getFeaturedApps,
 } from '../utils/apps';
+import {
+  formatRatingAverage,
+  formatReviewCountShort,
+} from '../utils/reviews';
 import { AppCard } from './AppCard';
 import { AppIcon } from './AppIcon';
 import { HowItWorksSteps } from './HowItWorksSteps';
+import { StarRating } from './StarRating';
 import { StatsBar } from './StatsBar';
 
 interface LandingViewProps {
   apps: AppEntry[];
+  ratings: RatingSummaryMap;
   onBrowseApps: () => void;
   onAddApp: () => void;
   onSelectApp: (appId: string) => void;
@@ -72,6 +77,7 @@ const MARQUEE_ITEMS = [
 
 export function LandingView({
   apps,
+  ratings,
   onBrowseApps,
   onAddApp,
   onSelectApp,
@@ -246,7 +252,9 @@ export function LandingView({
                   <div className="nazzel-float-slow pointer-events-none absolute -top-5 -left-2 z-20 hidden rounded-[11px] border border-nazzel-gold/40 bg-nazzel-header/90 px-3.5 py-2 text-xs font-semibold text-[#F3D27A] shadow-[0_12px_28px_rgba(0,0,0,0.3)] backdrop-blur-md sm:flex sm:items-center sm:gap-1.5">
                     <Star className="h-3.5 w-3.5 fill-[#F3D27A] text-[#F3D27A]" aria-hidden="true" />
                     <span className="tabular-nums">
-                      تقييم {formatRating(activeApp.rating)} · مختار
+                      {ratings[activeApp.id] && ratings[activeApp.id].count > 0
+                        ? `تقييم ${formatRatingAverage(ratings[activeApp.id].average)} · مختار`
+                        : 'جديد · مختار'}
                     </span>
                   </div>
 
@@ -276,11 +284,23 @@ export function LandingView({
                             {activeApp.developerName}
                           </p>
                           <div className="mt-2 flex items-center gap-1.5 text-[13px] font-semibold text-nazzel-text tabular-nums">
-                            <Star
-                              className="h-3.5 w-3.5 fill-[#F59E0B] text-[#F59E0B]"
-                              aria-hidden="true"
-                            />
-                            <span>{formatRating(activeApp.rating)}</span>
+                            {ratings[activeApp.id] && ratings[activeApp.id].count > 0 ? (
+                              <>
+                                <StarRating
+                                  value={ratings[activeApp.id].average}
+                                  size="sm"
+                                  label={`متوسط التقييم ${formatRatingAverage(ratings[activeApp.id].average)} من 5`}
+                                />
+                                <span>{formatRatingAverage(ratings[activeApp.id].average)}</span>
+                                <span className="font-normal text-nazzel-muted">
+                                  ({formatReviewCountShort(ratings[activeApp.id].count)})
+                                </span>
+                              </>
+                            ) : (
+                              <span className="text-[12px] font-normal text-nazzel-muted">
+                                لا تقييمات بعد
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -465,6 +485,7 @@ export function LandingView({
                 key={app.id}
                 app={app}
                 index={index}
+                rating={ratings[app.id]}
                 onSelect={onSelectApp}
                 onDownload={onDownloadApp}
               />

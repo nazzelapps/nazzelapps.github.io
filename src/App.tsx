@@ -16,6 +16,7 @@ import { LoginView } from './components/LoginView';
 import { SeasonBanner } from './components/SeasonBanner';
 import { SeasonDecor } from './components/SeasonDecor';
 import { loadPublishedApps } from './services/appsService';
+import { loadRatingSummaries } from './services/reviewsService';
 import {
   loadUserProfile,
   recordUserDownload,
@@ -27,6 +28,7 @@ import type {
   AppEntry,
   CategoryFilter,
   PlatformFilter,
+  RatingSummaryMap,
   RouteState,
   UserProfile,
 } from './types/app';
@@ -55,6 +57,7 @@ function NazzelShell() {
       : { view: 'landing' },
   );
   const [apps, setApps] = useState<AppEntry[]>([]);
+  const [ratingSummaries, setRatingSummaries] = useState<RatingSummaryMap>({});
   const [authReady, setAuthReady] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
@@ -101,6 +104,15 @@ function NazzelShell() {
       setLoading(false);
     }
   }, []);
+
+  const refreshRatings = useCallback(async () => {
+    const summaries = await loadRatingSummaries();
+    setRatingSummaries(summaries);
+  }, []);
+
+  useEffect(() => {
+    void refreshRatings();
+  }, [refreshRatings]);
 
   useEffect(() => {
     const unsubscribe = subscribeToAuthState((user) => {
@@ -317,6 +329,7 @@ function NazzelShell() {
         {route.view === 'landing' && (
           <LandingView
             apps={apps}
+            ratings={ratingSummaries}
             onBrowseApps={() => navigate({ view: 'apps' })}
             onAddApp={() => navigate({ view: 'add-app' })}
             onSelectApp={(appId) => navigate({ view: 'app', appId })}
@@ -327,6 +340,7 @@ function NazzelShell() {
         {route.view === 'apps' && (
           <HomeView
             apps={apps}
+            ratings={ratingSummaries}
             loading={isAppsLoading}
             error={error}
             searchQuery={searchQuery}
@@ -344,8 +358,13 @@ function NazzelShell() {
         {route.view === 'app' && !isAppsLoading && selectedApp && (
           <AppDetailView
             app={selectedApp}
+            rating={ratingSummaries[selectedApp.id]}
+            currentUser={currentUser}
+            userProfile={userProfile}
             onBack={() => navigate({ view: 'apps' })}
             onDownload={handleDownloadApp}
+            onGoToLogin={() => navigate({ view: 'login' })}
+            onReviewsChanged={() => void refreshRatings()}
           />
         )}
 

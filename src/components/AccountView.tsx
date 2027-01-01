@@ -239,7 +239,7 @@ export function AccountView({
         </div>
 
         <div className="nazzel-card flex items-center gap-4 p-5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-[#E7EEF3] text-[#334E68]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[12px] bg-[var(--nazzel-surface-sunken)] text-[var(--nazzel-ink-sunken)]">
             <Download className="h-6 w-6" aria-hidden="true" />
           </div>
           <div>

@@ -1,11 +1,8 @@
 import {
-  collection,
   doc,
-  getDocs,
+  getDoc,
   increment,
-  limit,
   onSnapshot,
-  query,
   serverTimestamp,
   setDoc,
 } from 'firebase/firestore';
@@ -15,20 +12,22 @@ import { formatArabicConsoleError } from '../utils/access';
 
 const STATS_COLLECTION = 'stats';
 const SITE_STAT_ID = 'site';
-const STATS_SCAN_LIMIT = 500;
+/** أقصى عدد تطبيقات بنقرا لها عدّاد في المرة الواحدة. */
+const APP_STATS_LIMIT = 200;
 const SESSION_PREFIX = 'nazzel:count:';
 
 export interface StatsSnapshot {
-  site: SiteStats;
+  /**
+   * null معناها إن العدّادات مش متاحة (قراءة مرفوضة أو فشلت).
+   * ساعتها منعرضش أي رقم ومنخترعش صفر.
+   */
+  site: SiteStats | null;
   apps: StatsMap;
 }
 
 export const EMPTY_SITE_STATS: SiteStats = { visits: 0, downloads: 0 };
 
-export const EMPTY_STATS_SNAPSHOT: StatsSnapshot = {
-  site: EMPTY_SITE_STATS,
-  apps: {},
-};
+export const EMPTY_STATS_SNAPSHOT: StatsSnapshot = { site: null, apps: {} };
 
 function readCount(value: unknown): number {
   const numeric = Number(value);
@@ -36,6 +35,19 @@ function readCount(value: unknown): number {
     return 0;
   }
   return Math.floor(numeric);
+}
+
+/** خطأ صلاحيات من Firestore — بنتعامل معاه بهدوء من غير أي طباعة في الكونسول. */
+function isPermissionDenied(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) {
+    return false;
+  }
+  const code = 'code' in error ? String((error as { code?: unknown }).code ?? '') : '';
+  if (code === 'permission-denied') {
+    return true;
+  }
+  const message = 'message' in error ? String((error as { message?: unknown }).message ?? '') : '';
+  return message.toLowerCase().includes('insufficient permissions');
 }
 
 /** يقرأ مستند عدّاد لتطبيق ويتحقق من قيمته قبل عرضه. */
@@ -53,76 +65,74 @@ export function sanitizeAppStats(
   };
 }
 
-/** يبني لقطة كاملة (الموقع + كل التطبيقات) من مستندات العدّادات. */
-export function buildStatsSnapshot(
-  docs: Array<{ id: string; data: Record<string, unknown> }>,
-): StatsSnapshot {
-  const apps: StatsMap = {};
-  let site: SiteStats = { ...EMPTY_SITE_STATS };
-
-  for (const item of docs) {
-    if (item.id === SITE_STAT_ID) {
-      site = {
-        visits: readCount(item.data.visits),
-        downloads: readCount(item.data.downloads),
-      };
-      continue;
-    }
-    const appStats = sanitizeAppStats(item.id, item.data);
-    if (appStats) {
-      apps[item.id] = appStats;
-    }
-  }
-
-  return { site, apps };
-}
-
-/** يحمّل العدّادات مرة واحدة. */
-export async function loadStats(): Promise<StatsSnapshot> {
-  try {
-    const snapshot = await getDocs(
-      query(collection(db, STATS_COLLECTION), limit(STATS_SCAN_LIMIT)),
-    );
-    const docs: Array<{ id: string; data: Record<string, unknown> }> = [];
-    snapshot.forEach((docSnap) => {
-      docs.push({
-        id: docSnap.id,
-        data: docSnap.data() as Record<string, unknown>,
-      });
-    });
-    return buildStatsSnapshot(docs);
-  } catch (error) {
-    console.error(
-      formatArabicConsoleError('تعذّر تحميل عدّادات الزيارات والتحميلات', error),
-    );
-    return EMPTY_STATS_SNAPSHOT;
-  }
-}
-
-/** اشتراك حي في العدّادات: أي زيادة تظهر فورًا من غير تحديث الصفحة. */
-export function subscribeToStats(
-  onChange: (snapshot: StatsSnapshot) => void,
-  onError?: (error: unknown) => void,
+/**
+ * اشتراك حي في عدّاد الموقع.
+ *
+ * بنقرا المستند نفسه (`stats/site`) مش بنعمل list على مجموعة `stats`:
+ * قواعد Firestore بتسمح بقراءة المستند وترفض الـ list، والـ list كان بيرجع
+ * permission-denied في كل صفحة فالكونسول كان بيتملّى أخطاء والعدّادات بتقف.
+ * ولو القراءة اترفضت لأي سبب، بنبلّغ إن العدّاد مش متاح بدل ما نعرض أرقام غلط.
+ */
+export function subscribeToSiteStats(
+  onChange: (site: SiteStats | null) => void,
 ): () => void {
   return onSnapshot(
-    query(collection(db, STATS_COLLECTION), limit(STATS_SCAN_LIMIT)),
+    doc(db, STATS_COLLECTION, SITE_STAT_ID),
     (snapshot) => {
-      const docs: Array<{ id: string; data: Record<string, unknown> }> = [];
-      snapshot.forEach((docSnap) => {
-        docs.push({
-          id: docSnap.id,
-          data: docSnap.data() as Record<string, unknown>,
-        });
+      if (!snapshot.exists()) {
+        onChange({ ...EMPTY_SITE_STATS });
+        return;
+      }
+      const data = snapshot.data() as Record<string, unknown>;
+      onChange({
+        visits: readCount(data.visits),
+        downloads: readCount(data.downloads),
       });
-      onChange(buildStatsSnapshot(docs));
     },
-    (error) => {
-      console.error(
-        formatArabicConsoleError('تعذّر متابعة عدّادات الموقع', error),
-      );
-      onError?.(error);
+    () => {
+      // بدون console.error بالقصد: العدّادات زيادة تجميلية، والواجهة بتعرض
+      // بس الأرقام الحقيقية المتاحة بدل ما تعرض أرقام قديمة أو وهمية.
+      onChange(null);
     },
   );
+}
+
+/**
+ * يقرا عدّاد كل تطبيق من مستنده هو (`stats/{appId}`).
+ * مستند مش موجود = صفر حقيقي (التطبيق ده لسه محدش زاره).
+ * مستند مش مقروء = منرجّعش حاجة خالص للتطبيق ده، عشان مايتعرضش رقم مش مؤكد.
+ */
+export async function loadAppStats(appIds: string[]): Promise<StatsMap> {
+  const ids = Array.from(new Set(appIds.filter((id) => Boolean(id)))).slice(
+    0,
+    APP_STATS_LIMIT,
+  );
+
+  const entries = await Promise.all(
+    ids.map(async (id): Promise<[string, AppStats] | null> => {
+      try {
+        const snapshot = await getDoc(doc(db, STATS_COLLECTION, id));
+        if (!snapshot.exists()) {
+          return [id, { appId: id, visits: 0, downloads: 0 }];
+        }
+        const appStats = sanitizeAppStats(
+          id,
+          snapshot.data() as Record<string, unknown>,
+        );
+        return appStats ? [id, appStats] : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+
+  const map: StatsMap = {};
+  for (const entry of entries) {
+    if (entry) {
+      map[entry[0]] = entry[1];
+    }
+  }
+  return map;
 }
 
 /** يرجّع true أول مرة بس في نفس الجلسة — عشان الزيارة تتحسب مرة واحدة. */
@@ -150,9 +160,12 @@ async function bumpCounter(
       { merge: true },
     );
   } catch (error) {
-    console.error(
-      formatArabicConsoleError('تعذّر تحديث عدّاد الزيارات أو التحميلات', error),
-    );
+    // رفض الصلاحيات مش خطأ يستاهل يزعّج أي حد — العدّاد مجرد رقم إحصائي.
+    if (!isPermissionDenied(error)) {
+      console.warn(
+        formatArabicConsoleError('تعذّر تحديث عدّاد الزيارات أو التحميلات', error),
+      );
+    }
   }
 }
 

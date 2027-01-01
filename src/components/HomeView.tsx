@@ -21,7 +21,8 @@ interface HomeViewProps {
   apps: AppEntry[];
   ratings: RatingSummaryMap;
   stats: StatsMap;
-  site: SiteStats;
+  /** null لما عدّاد الموقع مش متاح — الشريط بيعرض الأرقام الحقيقية المتاحة بس. */
+  site: SiteStats | null;
   loading: boolean;
   error: string | null;
   searchQuery: string;

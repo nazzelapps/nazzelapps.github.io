@@ -15,14 +15,60 @@ export interface ReviewNameValidation {
   error: string | null;
 }
 
-/** يتحقق من الاسم اللي هيظهر: الاسم الحقيقي جاهز دايمًا، والاسم المستعار لازم يتكتب. */
+const ARABIC_NAME_PATTERN = /[\u0600-\u06FF]/;
+
+/**
+ * الاسم الحقيقي لازم يكون مكتوب بحروف عربية: الموقع بيعرض الأسماء العربية،
+ * وأي اسم لاتيني كان بيتحوّل لـ«مستخدم نزّل» فمكانش بيبان اسم صاحبه.
+ */
+export function isValidRealName(name: string): boolean {
+  const clean = name.trim();
+  if (!clean) {
+    return false;
+  }
+  if (Array.from(clean).length > REVIEW_AUTHOR_NAME_MAX) {
+    return false;
+  }
+  return ARABIC_NAME_PATTERN.test(clean);
+}
+
+/** تنظيف الاسم قبل الحفظ أو العرض: بدون مسافات زايدة وبحد ٦٠ حرف. */
+export function sanitizeReviewName(name: string): string {
+  return name.trim().slice(0, REVIEW_AUTHOR_NAME_MAX);
+}
+
+/**
+ * يتحقق من الاسم اللي هيظهر مع التقييم.
+ * الاسم الحقيقي مطلوب ولازم يكون بالعربي، والاسم المستعار لازم يتكتب.
+ */
 export function validateReviewName(
   mode: ReviewNameMode,
+  realName: string,
   alias: string,
 ): ReviewNameValidation {
-  if (mode !== 'alias') {
+  if (mode === 'real') {
+    const cleanRealName = realName.trim();
+    if (!cleanRealName) {
+      return {
+        valid: false,
+        error: 'اكتب اسمك الحقيقي الأول عشان يظهر مع تقييمك.',
+      };
+    }
+    if (Array.from(cleanRealName).length > REVIEW_AUTHOR_NAME_MAX) {
+      return {
+        valid: false,
+        error: `اسمك طويل — الحد الأقصى ${REVIEW_AUTHOR_NAME_MAX} حرف.`,
+      };
+    }
+    if (!isValidRealName(cleanRealName)) {
+      return {
+        valid: false,
+        error: 'اكتب اسمك بالحروف العربية (مثال: أحمد محمود).',
+      };
+    }
     return { valid: true, error: null };
   }
+
   const cleanAlias = alias.trim();
   if (!cleanAlias) {
     return {

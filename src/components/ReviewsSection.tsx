@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { User } from 'firebase/auth';
 import { Loader2, LogIn, MessageSquare, Send, ShieldCheck, Trash2 } from 'lucide-react';
-import { checkAdminAccess } from '../services/authService';
+import { checkAdminAccess, updateUserDisplayName } from '../services/authService';
 import {
   deleteAppReview,
   loadReviewerAccounts,
@@ -14,7 +14,6 @@ import type {
   ReviewAuthorAccount,
   UserProfile,
 } from '../types/app';
-import { formatArabicDisplayName } from '../utils/apps';
 import {
   buildRatingSummary,
   computeSentimentBreakdown,
@@ -22,8 +21,10 @@ import {
   formatRatingAverage,
   formatReviewCount,
   formatReviewDate,
+  isValidRealName,
   matchesSentiment,
   resolveReviewAuthorName,
+  sanitizeReviewName,
   REVIEW_AUTHOR_NAME_MAX,
   REVIEW_TEXT_MAX,
   reviewAuthorLabel,
@@ -39,6 +40,8 @@ interface ReviewsSectionProps {
   userProfile: UserProfile | null;
   onGoToLogin: () => void;
   onReviewsChanged: () => void;
+  /** بيتنادى لما المستخدم يحفظ اسمه الحقيقي من التقييم، عشان «حسابي» يفضل متزامن. */
+  onProfileNameSaved?: (name: string) => void;
 }
 
 interface StatusMessage {
@@ -51,19 +54,16 @@ const NAME_MODE_OPTIONS: ReadonlyArray<{ id: ReviewNameMode; label: string }> = 
   { id: 'alias', label: 'اسم مستعار' },
 ];
 
-function resolveDisplayName(
+/** الاسم الخام في الحساب زي ما هو مكتوب (من غير أي تنسيق أو fallback). */
+function rawAccountName(
   currentUser: User | null,
   userProfile: UserProfile | null,
 ): string {
   const fromProfile = userProfile?.displayName?.trim();
   if (fromProfile) {
-    return formatArabicDisplayName(fromProfile, 'مستخدم نزّل');
+    return fromProfile;
   }
-  const fromUser = currentUser?.displayName?.trim();
-  if (fromUser) {
-    return formatArabicDisplayName(fromUser, 'مستخدم نزّل');
-  }
-  return 'مستخدم نزّل';
+  return currentUser?.displayName?.trim() ?? '';
 }
 
 function getInitial(name: string): string {
@@ -77,6 +77,7 @@ export function ReviewsSection({
   userProfile,
   onGoToLogin,
   onReviewsChanged,
+  onProfileNameSaved,
 }: ReviewsSectionProps) {
   const [reviews, setReviews] = useState<AppReview[]>([]);
   const [loading, setLoading] = useState(true);
@@ -84,6 +85,7 @@ export function ReviewsSection({
   const [draftRating, setDraftRating] = useState(0);
   const [draftText, setDraftText] = useState('');
   const [nameMode, setNameMode] = useState<ReviewNameMode>('real');
+  const [realNameDraft, setRealNameDraft] = useState('');
   const [aliasDraft, setAliasDraft] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<StatusMessage | null>(null);
@@ -151,6 +153,19 @@ export function ReviewsSection({
     ? reviews.find((review) => review.userId === currentUser.uid)
     : undefined;
 
+  const accountName = rawAccountName(currentUser, userProfile);
+
+  // الاسم الحقيقي: بنعبّي الحقل بالاسم العربي الموجود في الحساب (لو موجود)،
+  // وبنحترم أي حاجة المستخدم كتبها بإيده.
+  useEffect(() => {
+    if (!accountName) {
+      return;
+    }
+    setRealNameDraft((current) =>
+      current.trim() ? current : isValidRealName(accountName) ? sanitizeReviewName(accountName) : '',
+    );
+  }, [accountName]);
+
   const mySignature = myReview
     ? `${myReview.id}:${myReview.updatedAt?.getTime() ?? 0}:${myReview.rating}:${myReview.isAlias ? 'alias' : 'real'}:${myReview.userName}:${myReview.text}`
     : 'none';
@@ -161,6 +176,9 @@ export function ReviewsSection({
       setDraftText(myReview.text);
       setNameMode(myReview.isAlias ? 'alias' : 'real');
       setAliasDraft(myReview.isAlias ? myReview.userName : '');
+      if (!myReview.isAlias && isValidRealName(myReview.userName)) {
+        setRealNameDraft(sanitizeReviewName(myReview.userName));
+      }
       return;
     }
     setDraftRating(0);
@@ -229,14 +247,16 @@ export function ReviewsSection({
       !matchesSentiment(myReview.rating, sentiment),
   );
 
-  const displayName = resolveDisplayName(currentUser, userProfile);
-
   const cleanAliasDraft = aliasDraft.trim().slice(0, REVIEW_AUTHOR_NAME_MAX);
+  const cleanRealNameDraft = sanitizeReviewName(realNameDraft);
+  const realNameReady = isValidRealName(cleanRealNameDraft);
 
   const previewName =
     nameMode === 'alias'
       ? cleanAliasDraft || 'لسه مختارتش اسم'
-      : displayName;
+      : realNameReady
+        ? cleanRealNameDraft
+        : 'لسه مختارتش اسم';
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -250,7 +270,7 @@ export function ReviewsSection({
       return;
     }
 
-    const nameCheck = validateReviewName(nameMode, aliasDraft);
+    const nameCheck = validateReviewName(nameMode, realNameDraft, aliasDraft);
     if (!nameCheck.valid) {
       setStatus({
         tone: 'error',
@@ -263,9 +283,22 @@ export function ReviewsSection({
     setStatus(null);
 
     try {
+      // الاسم الحقيقي بيتحفظ في الحساب كمان، عشان يفضل معاه في التقييمات الجاية.
+      if (nameMode === 'real' && cleanRealNameDraft !== accountName) {
+        try {
+          const savedName = await updateUserDisplayName(
+            currentUser,
+            cleanRealNameDraft,
+          );
+          onProfileNameSaved?.(savedName);
+        } catch {
+          // لو حفظ الاسم في الحساب فشل، التقييم نفسه لسه بيتحفظ بالاسم الصح.
+        }
+      }
+
       await saveAppReview(currentUser, {
         appId: app.id,
-        userName: resolveReviewAuthorName(nameMode, displayName, aliasDraft),
+        userName: resolveReviewAuthorName(nameMode, cleanRealNameDraft, aliasDraft),
         isAlias: nameMode === 'alias',
         rating: draftRating,
         text: draftText,
@@ -436,9 +469,46 @@ export function ReviewsSection({
                 </div>
               </div>
             ) : (
-              <p className="mt-2 text-xs font-normal text-nazzel-muted">
-                هيظهر الاسم اللي في حسابك. عايز تخفيه؟ اختار «اسم مستعار».
-              </p>
+              <div className="mt-3">
+                <label
+                  htmlFor="nazzel-review-real-name"
+                  className="block text-xs font-semibold text-nazzel-text"
+                >
+                  اسمك الحقيقي
+                </label>
+                <input
+                  id="nazzel-review-real-name"
+                  type="text"
+                  value={realNameDraft}
+                  onChange={(event) => {
+                    setRealNameDraft(
+                      event.target.value.slice(0, REVIEW_AUTHOR_NAME_MAX),
+                    );
+                    setStatus(null);
+                  }}
+                  maxLength={REVIEW_AUTHOR_NAME_MAX}
+                  required
+                  disabled={submitting}
+                  placeholder="مثال: أحمد محمود"
+                  autoComplete="name"
+                  aria-invalid={realNameDraft.trim().length > 0 && !realNameReady}
+                  aria-describedby="nazzel-review-real-name-hint"
+                  className="mt-1.5 w-full rounded-lg border border-nazzel-border bg-nazzel-card px-3.5 py-2.5 text-right text-sm text-nazzel-text placeholder:text-nazzel-muted/75 transition-colors focus:border-nazzel-green focus:outline-none focus:ring-2 focus:ring-nazzel-green/20 disabled:opacity-60"
+                />
+                <div
+                  id="nazzel-review-real-name-hint"
+                  className="mt-1 flex flex-wrap items-center justify-between gap-2"
+                >
+                  <span className="text-xs font-normal text-nazzel-muted tabular-nums">
+                    {realNameDraft.length} / {REVIEW_AUTHOR_NAME_MAX}
+                  </span>
+                  <span className="text-xs font-normal text-nazzel-muted">
+                    {realNameReady
+                      ? 'الاسم ده هيظهر مع تقييمك وهيتحفظ في حسابك. عايز تخفيه؟ اختار «اسم مستعار».'
+                      : 'اكتب اسمك بالحروف العربية عشان يظهر مع تقييمك — الحفظ مقفول لحد ما تكتبه.'}
+                  </span>
+                </div>
+              </div>
             )}
           </div>
 
@@ -475,7 +545,11 @@ export function ReviewsSection({
           <div className="mt-3 flex flex-wrap items-center gap-2.5">
             <button
               type="submit"
-              disabled={submitting || draftRating < 1}
+              disabled={
+                submitting ||
+                draftRating < 1 ||
+                (nameMode === 'real' && !realNameReady)
+              }
               className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-nazzel-green px-5 py-2.5 text-sm font-bold text-nazzel-on-primary transition-colors hover:bg-nazzel-green-hover disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
             >
               {submitting ? (

@@ -19,10 +19,11 @@ import { loadPublishedApps } from './services/appsService';
 import { loadRatingSummaries } from './services/reviewsService';
 import {
   EMPTY_STATS_SNAPSHOT,
+  loadAppStats,
   recordAppVisit,
   recordDownload,
   recordSiteVisit,
-  subscribeToStats,
+  subscribeToSiteStats,
   type StatsSnapshot,
 } from './services/statsService';
 import {
@@ -125,11 +126,31 @@ function NazzelShell() {
 
   useEffect(() => {
     recordSiteVisit();
-    const unsubscribe = subscribeToStats(setStats);
+    // عدّاد الموقع: قراءة حية لمستند stats/site نفسه (الـ list على المجموعة مرفوض بالقواعد).
+    const unsubscribe = subscribeToSiteStats((site) => {
+      setStats((previous) => ({ ...previous, site }));
+    });
     return () => {
       unsubscribe();
     };
   }, []);
+
+  // عدّادات التطبيقات: مستند stats/{appId} لكل تطبيق، بعد ما التطبيقات تتحمّل.
+  useEffect(() => {
+    if (apps.length === 0) {
+      return;
+    }
+    let active = true;
+    void loadAppStats(apps.map((entry) => entry.id)).then((appStats) => {
+      if (!active) {
+        return;
+      }
+      setStats((previous) => ({ ...previous, apps: appStats }));
+    });
+    return () => {
+      active = false;
+    };
+  }, [apps]);
 
   useEffect(() => {
     if (route.view === 'app') {
@@ -394,6 +415,11 @@ function NazzelShell() {
             onDownload={handleDownloadApp}
             onGoToLogin={() => navigate({ view: 'login' })}
             onReviewsChanged={() => void refreshRatings()}
+            onProfileNameSaved={(name) => {
+              setUserProfile((previous) =>
+                previous ? { ...previous, displayName: name } : previous,
+              );
+            }}
           />
         )}
 

@@ -32,6 +32,8 @@ interface AppDetailViewProps {
   onDownload: (app: AppEntry) => void;
   onGoToLogin: () => void;
   onReviewsChanged: () => void;
+  /** يبلّغ الأب إن المستخدم حفظ اسمه الحقيقي من فورم التقييم. */
+  onProfileNameSaved?: (name: string) => void;
 }
 
 export function AppDetailView({
@@ -44,6 +46,7 @@ export function AppDetailView({
   onDownload,
   onGoToLogin,
   onReviewsChanged,
+  onProfileNameSaved,
 }: AppDetailViewProps) {
   if (!app) {
     return null;
@@ -214,6 +217,7 @@ export function AppDetailView({
           userProfile={userProfile}
           onGoToLogin={onGoToLogin}
           onReviewsChanged={onReviewsChanged}
+          onProfileNameSaved={onProfileNameSaved}
         />
       </article>
     </div>

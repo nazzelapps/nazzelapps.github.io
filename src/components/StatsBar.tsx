@@ -6,22 +6,28 @@ import { formatDownloadsCount } from '../utils/apps';
 
 interface StatsBarProps {
   stats: PlatformStats;
-  site: SiteStats;
+  /** null لما عدّاد الموقع مش مقروء — بنعرض بس الأرقام الحقيقية المتاحة. */
+  site: SiteStats | null;
 }
 
 export function StatsBar({ stats, site }: StatsBarProps) {
   const appsCount = useCountUp(stats.appsCount, 700);
-  const totalVisits = useCountUp(site.visits, 1200);
-  const totalDownloads = useCountUp(site.downloads, 1200);
+  const totalVisits = useCountUp(site?.visits ?? 0, 1200);
+  const totalDownloads = useCountUp(site?.downloads ?? 0, 1200);
   const developersCount = useCountUp(stats.developersCount, 800);
 
+  const siteVisits = site?.visits ?? 0;
+  const siteDownloads = site?.downloads ?? 0;
+
+  // بنعرض بس أرقام حقيقية: عدد التطبيقات والمطوّرين من بيانات عامة مقروءة،
+  // وزيارات/تحميلات الموقع لما العدّاد يكون مقروء فعلًا.
   const items = [
     {
       label: 'عدد التطبيقات',
       value: formatDownloadsCount(appsCount),
       icon: AppWindow,
     },
-    ...(site.visits > 0
+    ...(siteVisits > 0
       ? [
           {
             label: 'زيارات الموقع',
@@ -30,11 +36,15 @@ export function StatsBar({ stats, site }: StatsBarProps) {
           },
         ]
       : []),
-    {
-      label: 'إجمالي التحميلات',
-      value: site.downloads > 0 ? formatDownloadsCount(totalDownloads) : 'جديد',
-      icon: Download,
-    },
+    ...(siteDownloads > 0
+      ? [
+          {
+            label: 'إجمالي التحميلات',
+            value: formatDownloadsCount(totalDownloads),
+            icon: Download,
+          },
+        ]
+      : []),
     {
       label: 'عدد المطوّرين',
       value: formatDownloadsCount(developersCount),
@@ -43,17 +53,26 @@ export function StatsBar({ stats, site }: StatsBarProps) {
   ];
 
   const isThree = items.length === 3;
+  const isTwo = items.length === 2;
 
   return (
     <section
       aria-label="أرقام المنصة"
       className={`nazzel-card grid overflow-hidden ${
-        isThree ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'
+        isTwo
+          ? 'grid-cols-1 sm:grid-cols-2'
+          : isThree
+            ? 'grid-cols-1 sm:grid-cols-3'
+            : 'grid-cols-2 sm:grid-cols-4'
       }`}
     >
       {items.map((item, index) => {
         const Icon = item.icon;
-        const borderClass = isThree
+        const borderClass = isTwo
+          ? index === 0
+            ? 'border-b border-nazzel-border sm:border-b-0'
+            : 'sm:border-r sm:border-nazzel-border'
+          : isThree
           ? index === 0
             ? 'border-b border-nazzel-border sm:border-b-0'
             : index === 1

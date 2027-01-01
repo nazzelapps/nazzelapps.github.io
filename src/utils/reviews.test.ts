@@ -1,26 +1,45 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  isValidRealName,
   resolveReviewAuthorName,
   REVIEW_AUTHOR_NAME_MAX,
   reviewAuthorLabel,
+  sanitizeReviewName,
   validateReviewName,
 } from './reviews';
 
-test('validateReviewName always accepts the real name and never blocks it', () => {
-  assert.deepEqual(validateReviewName('real', ''), { valid: true, error: null });
-  assert.deepEqual(validateReviewName('real', 'أي حاجة'), { valid: true, error: null });
-});
-
-test('validateReviewName requires a non-empty alias and caps it at 60 characters', () => {
-  assert.equal(validateReviewName('alias', '   ').valid, false);
-  assert.equal(validateReviewName('alias', '').error?.length ? true : false, true);
+test('validateReviewName requires a real Arabic name for the real mode', () => {
+  assert.equal(validateReviewName('real', '', '').valid, false);
+  assert.equal(validateReviewName('real', '   ', '').valid, false);
+  assert.equal(validateReviewName('real', 'qa.nazzel', '').valid, false);
+  assert.equal(validateReviewName('real', 'مستخدم نزّل', '').valid, true);
+  assert.deepEqual(validateReviewName('real', 'أحمد محمود', 'أبو حمزة'), {
+    valid: true,
+    error: null,
+  });
   assert.equal(
-    validateReviewName('alias', 'ا'.repeat(REVIEW_AUTHOR_NAME_MAX)).valid,
+    validateReviewName('real', 'ا'.repeat(REVIEW_AUTHOR_NAME_MAX), '').valid,
     true,
   );
   assert.equal(
-    validateReviewName('alias', 'ا'.repeat(REVIEW_AUTHOR_NAME_MAX + 1)).valid,
+    validateReviewName('real', 'ا'.repeat(REVIEW_AUTHOR_NAME_MAX + 1), '').valid,
+    false,
+  );
+});
+
+test('validateReviewName requires a non-empty alias and caps it at 60 characters', () => {
+  assert.equal(validateReviewName('alias', 'أحمد محمود', '   ').valid, false);
+  assert.equal(
+    validateReviewName('alias', 'أحمد محمود', '').error?.length ? true : false,
+    true,
+  );
+  assert.equal(
+    validateReviewName('alias', '', 'ا'.repeat(REVIEW_AUTHOR_NAME_MAX)).valid,
+    true,
+  );
+  assert.equal(
+    validateReviewName('alias', '', 'ا'.repeat(REVIEW_AUTHOR_NAME_MAX + 1)).valid,
     false,
   );
 });
@@ -54,4 +73,16 @@ test('reviewAuthorLabel shows the alias exactly as written, and keeps the Arabic
     'أحمد ماهر',
   );
   assert.equal(reviewAuthorLabel({ userName: '   ', isAlias: true }), 'مستخدم نزّل');
+});
+
+test('isValidRealName accepts Arabic names only and sanitizeReviewName trims to the limit', () => {
+  assert.equal(isValidRealName('أحمد محمود'), true);
+  assert.equal(isValidRealName('  أحمد  '), true);
+  assert.equal(isValidRealName(''), false);
+  assert.equal(isValidRealName('   '), false);
+  assert.equal(isValidRealName('Ahmed Maher'), false);
+  assert.equal(isValidRealName('qa.nazzel.2027'), false);
+  assert.equal(isValidRealName('ا'.repeat(REVIEW_AUTHOR_NAME_MAX + 1)), false);
+  assert.equal(sanitizeReviewName('  أحمد محمود  '), 'أحمد محمود');
+  assert.equal(sanitizeReviewName('ا'.repeat(90)).length, REVIEW_AUTHOR_NAME_MAX);
 });

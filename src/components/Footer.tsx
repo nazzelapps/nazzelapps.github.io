@@ -131,7 +131,7 @@ export function Footer({
           </div>
         </div>
 
-        <div className="mt-10 border-t border-white/10 pt-6 text-center text-xs text-white/60">
+        <div className="nazzel-footer-bottom mt-10 border-t border-white/10 pt-6 text-center text-xs text-white/60">
           © {new Date().getFullYear()} {logoText} — منصة تطبيقات عربية. جميع الحقوق محفوظة.
         </div>
       </div>

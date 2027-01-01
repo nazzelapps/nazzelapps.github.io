@@ -149,6 +149,22 @@
   opacity: var(--nazzel-decor-opacity);
 }
 
+/*
+ * شارة سنة رأس السنة ثابتة في ركن الشاشة (أسفل الشمال في RTL)، وبتقع فوق
+ * آخر الفوتر في الصفحات القصيرة على الموبايل. بنسيب مساحة فاضية تحتها في
+ * آخر الفوتر عشان متغطيش نص الحقوق أو أي كلام، ولأن الخلفية غامقة المساحة
+ * نفسها مش باينة.
+ */
+:root[data-season="newyear"] .nazzel-footer-bottom {
+  padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 640px) {
+  :root[data-season="newyear"] .nazzel-footer-bottom {
+    padding-bottom: 0;
+  }
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

@@ -35,7 +35,8 @@ interface LandingViewProps {
   apps: AppEntry[];
   ratings: RatingSummaryMap;
   stats: StatsMap;
-  site: SiteStats;
+  /** null لما عدّاد الموقع مش متاح — الشريط بيعرض الأرقام الحقيقية المتاحة بس. */
+  site: SiteStats | null;
   onBrowseApps: () => void;
   onAddApp: () => void;
   onSelectApp: (appId: string) => void;

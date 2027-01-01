@@ -192,8 +192,8 @@ const WINTER_STYLES = `
   opacity: 0.85;
 }
 
-:root[data-season="newyear"] .nazzel-shimmer-btn,
-:root[data-season="newyear"] div:has(> .nazzel-shimmer-btn) > button:not(.nazzel-shimmer-btn) {
+:root[data-season="newyear"] .nazzel-hero-cta,
+:root[data-season="newyear"] .nazzel-shimmer-btn {
   position: relative;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, #ffffff 58%, var(--nazzel-accent));
@@ -205,11 +205,11 @@ const WINTER_STYLES = `
   );
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 12px 28px rgba(3, 8, 18, 0.28);
+    0 8px 20px rgba(3, 8, 18, 0.2);
 }
 
-:root[data-season="newyear"] .nazzel-shimmer-btn::before,
-:root[data-season="newyear"] div:has(> .nazzel-shimmer-btn) > button:not(.nazzel-shimmer-btn)::before {
+:root[data-season="newyear"] .nazzel-hero-cta::before,
+:root[data-season="newyear"] .nazzel-shimmer-btn::before {
   content: "";
   position: absolute;
   inset-inline: 5%;

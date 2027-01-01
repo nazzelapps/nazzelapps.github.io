@@ -41,23 +41,31 @@ export function StatsBar({ stats, site }: StatsBarProps) {
   return (
     <section
       aria-label="أرقام المنصة"
-      className="nazzel-card grid grid-cols-2 divide-x divide-x-reverse divide-y divide-nazzel-border overflow-hidden border border-nazzel-green/[0.08] sm:grid-cols-4 sm:divide-y-0"
+      className="nazzel-card grid grid-cols-2 overflow-hidden sm:grid-cols-4"
     >
-      {items.map((item) => {
+      {items.map((item, index) => {
         const Icon = item.icon;
+        const borderClass =
+          index === 0
+            ? 'border-b border-nazzel-border sm:border-b-0'
+            : index === 1
+              ? 'border-b border-r border-nazzel-border sm:border-b-0'
+              : index === 2
+                ? 'sm:border-r sm:border-nazzel-border'
+                : 'border-r border-nazzel-border';
         return (
           <div
             key={item.label}
-            className="group flex items-center justify-center gap-2.5 px-2.5 py-3 text-center transition-colors hover:bg-[var(--nazzel-surface-hover)] sm:px-3"
+            className={`flex items-center justify-center gap-3 px-4 py-6 ${borderClass}`}
           >
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-nazzel-green-soft text-nazzel-green transition-transform duration-200 group-hover:scale-105">
-              <Icon className="h-[15px] w-[15px]" aria-hidden="true" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-nazzel-green-soft text-nazzel-green">
+              <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
-            <div className="flex min-w-0 flex-col items-start leading-none">
-              <span className="text-[clamp(0.95rem,1.5vw,1.15rem)] font-bold leading-tight text-nazzel-header tabular-nums">
+            <div className="flex min-w-0 flex-col items-start">
+              <span className="text-xl font-bold leading-none text-nazzel-text tabular-nums sm:text-2xl">
                 {item.value}
               </span>
-              <span className="mt-1 whitespace-nowrap text-[10px] font-medium text-nazzel-muted sm:text-[11px]">
+              <span className="mt-1 whitespace-nowrap text-xs font-medium text-nazzel-muted">
                 {item.label}
               </span>
             </div>

@@ -31,12 +31,12 @@ export function AppIcon({
 
   const boxClasses =
     size === 'xl'
-      ? 'h-20 w-20 sm:h-24 sm:w-24 rounded-[14px] text-4xl sm:text-[42px]'
+      ? 'h-20 w-20 sm:h-24 sm:w-24 rounded-xl text-4xl sm:text-[42px]'
       : size === 'lg'
-        ? 'h-20 w-20 rounded-[14px] text-3xl'
+        ? 'h-20 w-20 rounded-xl text-3xl'
         : size === 'card'
-          ? 'h-16 w-16 rounded-[14px] text-[26px]'
-          : 'h-14 w-14 rounded-[12px] text-2xl';
+          ? 'h-16 w-16 rounded-xl text-[26px]'
+          : 'h-14 w-14 rounded-lg text-2xl';
 
   if (canShowImage) {
     return (
@@ -57,8 +57,8 @@ export function AppIcon({
   }
 
   const toneClass = inverted
-    ? 'bg-white text-[#0B1528] shadow-[0_10px_24px_rgba(0,0,0,0.18)]'
-    : `${CATEGORY_COLORS[category]} ${category === 'محاسبة' ? 'text-nazzel-on-primary' : 'text-white'} shadow-[0_6px_16px_rgba(0,0,0,0.18)]`;
+    ? 'bg-white text-[#0B1528]'
+    : `${CATEGORY_COLORS[category]} ${category === 'محاسبة' ? 'text-nazzel-on-primary' : 'text-white'}`;
 
   return (
     <div

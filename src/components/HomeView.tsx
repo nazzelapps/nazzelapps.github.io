@@ -132,9 +132,9 @@ export function HomeView({
                   type="button"
                   onClick={() => onSelectPlatform(item.id)}
                   aria-pressed={active}
-                  className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-[10px] px-4 py-1.5 text-sm font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-colors cursor-pointer ${
                     active
-                      ? 'bg-nazzel-green text-nazzel-on-primary border border-transparent'
+                      ? 'bg-nazzel-header text-nazzel-header-text border border-transparent'
                       : 'bg-nazzel-card text-nazzel-muted border border-nazzel-border hover:bg-nazzel-green-soft hover:text-nazzel-text'
                   }`}
                 >

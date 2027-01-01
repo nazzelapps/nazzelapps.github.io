@@ -35,7 +35,7 @@ export function AppCard({
   return (
     <article
       ref={ref}
-      className={`nazzel-card nazzel-card-interactive nazzel-reveal flex h-full flex-col p-5 sm:p-6 ${
+      className={`nazzel-card nazzel-card-interactive nazzel-reveal flex h-full flex-col p-6 ${
         visible ? 'is-visible' : ''
       }`}
     >
@@ -44,7 +44,7 @@ export function AppCard({
           type="button"
           onClick={() => onSelect(app.id)}
           aria-label={`عرض تفاصيل ${app.nameAr}`}
-          className="shrink-0 rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
+          className="shrink-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
         >
           <AppIcon
             nameAr={app.nameAr}
@@ -59,22 +59,22 @@ export function AppCard({
             <button
               type="button"
               onClick={() => onSelect(app.id)}
-              className="text-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green rounded-sm cursor-pointer"
+              className="rounded-sm text-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
             >
               <h2 className="text-lg font-bold leading-snug text-nazzel-text transition-colors hover:text-nazzel-green">
                 {app.nameAr}
               </h2>
             </button>
-            <span className="shrink-0 whitespace-nowrap rounded-[8px] bg-nazzel-green-soft px-2.5 py-0.5 text-[11px] font-semibold text-nazzel-header">
+            <span className="shrink-0 whitespace-nowrap rounded-lg bg-nazzel-green-soft px-2.5 py-1 text-xs font-semibold text-nazzel-text">
               {app.category}
             </span>
           </div>
 
-          <p className="mt-1 truncate text-[13px] font-normal text-nazzel-muted">
+          <p className="mt-1 truncate text-xs font-normal text-nazzel-muted">
             {app.developerName}
           </p>
 
-          <div className="mt-2 flex items-center gap-1.5 text-[13px] font-semibold text-nazzel-text tabular-nums">
+          <div className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-nazzel-text tabular-nums">
             {rating && rating.count > 0 ? (
               <>
                 <StarRating
@@ -88,7 +88,7 @@ export function AppCard({
                 </span>
               </>
             ) : (
-              <span className="text-[12px] font-normal text-nazzel-muted">
+              <span className="font-normal text-nazzel-muted">
                 لا تقييمات بعد
               </span>
             )}
@@ -96,11 +96,11 @@ export function AppCard({
         </div>
       </div>
 
-      <p className="mt-4 flex-1 line-clamp-2 text-[14px] leading-relaxed text-nazzel-muted">
+      <p className="mt-4 flex-1 line-clamp-2 text-sm leading-relaxed text-nazzel-muted">
         {app.taglineAr}
       </p>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-normal text-nazzel-muted tabular-nums">
+      <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-normal text-nazzel-muted tabular-nums">
         <span>{formatPlatforms(app.platforms)}</span>
         <span aria-hidden="true" className="text-nazzel-muted">
           ·
@@ -112,12 +112,12 @@ export function AppCard({
         <span>{formatSizeMb(app.sizeMb)}</span>
       </div>
 
-      <div className="mt-4 flex items-center gap-2.5 border-t border-nazzel-border pt-4">
+      <div className="mt-4 flex items-center gap-3 border-t border-nazzel-border pt-4">
         <button
           type="button"
           onClick={() => onDownload(app)}
           aria-label={`تحميل ${app.nameAr}`}
-          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[10px] bg-nazzel-green px-4 py-2 text-sm font-semibold text-nazzel-on-primary whitespace-nowrap transition-colors duration-200 hover:bg-nazzel-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-nazzel-green/35 bg-nazzel-green-soft px-4 py-2 text-sm font-semibold text-nazzel-text whitespace-nowrap transition-colors duration-200 hover:border-transparent hover:bg-nazzel-green hover:text-nazzel-on-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
         >
           <Download className="h-4 w-4" aria-hidden="true" />
           <span>تحميل</span>
@@ -127,7 +127,7 @@ export function AppCard({
           type="button"
           onClick={() => onSelect(app.id)}
           aria-label={`التفاصيل لتطبيق ${app.nameAr}`}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[10px] border border-nazzel-border bg-nazzel-bg px-4 py-2 text-sm font-semibold text-nazzel-text whitespace-nowrap transition-colors duration-200 hover:bg-nazzel-green-soft hover:text-nazzel-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg border border-nazzel-border bg-transparent px-4 py-2 text-sm font-semibold text-nazzel-text whitespace-nowrap transition-colors duration-200 hover:bg-nazzel-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
         >
           التفاصيل
         </button>

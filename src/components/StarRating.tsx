@@ -61,7 +61,7 @@ export function StarRating({
                 <svg
                   viewBox="0 0 24 24"
                   style={{ width: px, height: px }}
-                  className="block text-[#F59E0B]"
+                  className="block text-[#D97706]"
                   focusable="false"
                 >
                   <path d={STAR_PATH} fill="currentColor" />
@@ -125,7 +125,7 @@ export function StarPicker({
               viewBox="0 0 24 24"
               style={{ width: px, height: px }}
               className={`block ${
-                isOn ? 'text-[#F59E0B]' : 'text-nazzel-border-strong/60'
+                isOn ? 'text-[#D97706]' : 'text-nazzel-border-strong/60'
               }`}
               aria-hidden="true"
               focusable="false"

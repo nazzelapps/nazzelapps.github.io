@@ -11,15 +11,12 @@ import {
   validateSupportMessage,
 } from './access';
 
-test('evaluateDownloadAccess blocks guests and unverified emails, allows verified users', () => {
+test('evaluateDownloadAccess blocks guests and allows any signed-in account', () => {
   const guest = evaluateDownloadAccess(null);
   assert.equal(guest.status, 'require_auth');
 
-  const unverified = evaluateDownloadAccess({ emailVerified: false });
-  assert.equal(unverified.status, 'require_email_verification');
-
-  const verified = evaluateDownloadAccess({ emailVerified: true });
-  assert.equal(verified.status, 'allowed');
+  const signedIn = evaluateDownloadAccess({ uid: 'u1' });
+  assert.equal(signedIn.status, 'allowed');
 });
 
 test('evaluateDeveloperAccess enforces sign-in and isDeveloper == true', () => {

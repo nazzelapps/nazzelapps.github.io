@@ -4,8 +4,6 @@ import {
   EmailAuthProvider,
   onAuthStateChanged,
   reauthenticateWithCredential,
-  reload,
-  sendEmailVerification,
   setPersistence,
   signInWithEmailAndPassword,
   signOut,
@@ -276,17 +274,10 @@ export async function registerWithEmail(email: string, password: string): Promis
   const cleanEmail = email.trim();
   await ensureLocalPersistence();
 
-  // 1. Create account with email and password
+  // 1. Create account with email and password (no email verification step)
   const credential = await createUserWithEmailAndPassword(auth, cleanEmail, password);
 
-  // 2. Send verification email
-  try {
-    await sendEmailVerification(credential.user);
-  } catch (error) {
-    console.error(formatArabicConsoleError('تعذّر إرسال إيميل تأكيد الحساب', error));
-  }
-
-  // 3. Create users/{uid} document in Firestore (non-fatal)
+  // 2. Create users/{uid} document in Firestore (non-fatal)
   await ensureUserProfileDoc(credential.user, cleanEmail);
 
   return credential.user;
@@ -298,25 +289,6 @@ export async function signInWithEmail(email: string, password: string): Promise<
   const credential = await signInWithEmailAndPassword(auth, cleanEmail, password);
   await ensureUserProfileDoc(credential.user, cleanEmail);
   return credential.user;
-}
-
-export async function resendVerificationEmail(user: User): Promise<void> {
-  try {
-    await sendEmailVerification(user);
-  } catch (error) {
-    console.error(formatArabicConsoleError('تعذّر إعادة إرسال رابط تأكيد البريد الإلكتروني', error));
-    throw error;
-  }
-}
-
-export async function reloadCurrentUser(user: User): Promise<User> {
-  try {
-    await reload(user);
-    return auth.currentUser ?? user;
-  } catch (error) {
-    console.error(formatArabicConsoleError('تعذّر تحديث حالة تأكيد البريد الإلكتروني', error));
-    throw error;
-  }
 }
 
 export async function signOutUser(): Promise<void> {

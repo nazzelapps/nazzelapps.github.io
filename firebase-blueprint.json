@@ -1,0 +1,329 @@
+{
+  "entities": {
+    "AppEntry": {
+      "title": "AppEntry",
+      "description": "An Arabic Windows and Android application listing (with iOS coming soon) displayed on the Nazzel platform.",
+      "type": "object",
+      "properties": {
+        "nameAr": {
+          "type": "string",
+          "description": "Arabic display name of the application.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "nameEn": {
+          "type": "string",
+          "description": "English name or slug label of the application.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "taglineAr": {
+          "type": "string",
+          "description": "Short one-line Arabic summary displayed on cards.",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "descriptionAr": {
+          "type": "string",
+          "description": "Full Arabic description shown on the app details page.",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "features": {
+          "type": "array",
+          "description": "Bounded list of Arabic feature highlights (max 20 items)."
+        },
+        "version": {
+          "type": "string",
+          "description": "Release version string such as 1.4.0.",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?(-[a-zA-Z0-9.\\-]+)?$"
+        },
+        "sizeMb": {
+          "type": "number",
+          "description": "Installer file size in megabytes."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO date string or Firestore timestamp representing last update date.",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "iconUrl": {
+          "type": "string",
+          "description": "Optional HTTPS URL for the app icon image (empty string falls back to first-letter tile).",
+          "maxLength": 500
+        },
+        "downloadUrl": {
+          "type": "string",
+          "description": "HTTPS installer download URL for Windows or Android.",
+          "maxLength": 500
+        },
+        "platforms": {
+          "type": "array",
+          "description": "Supported platforms such as windows, android, or ios."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the application is publicly visible on the Nazzel catalog."
+        },
+        "isFeatured": {
+          "type": "boolean",
+          "description": "Whether the application is highlighted in the featured banner."
+        },
+        "featuredOrder": {
+          "type": "number",
+          "description": "Ascending display order for featured applications in the banner."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Optional Firebase Auth UID of the developer who submitted the app."
+        },
+        "developerName": {
+          "type": "string",
+          "description": "Display name of the developer or studio.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Catalog category of the application.",
+          "enum": ["محاسبة", "تعليم", "إسلامي", "أدوات", "أخرى"]
+        },
+        "rating": {
+          "type": "number",
+          "description": "Application rating between 1 and 5."
+        },
+        "downloadsCount": {
+          "type": "number",
+          "description": "Total download count."
+        }
+      },
+      "required": [
+        "nameAr",
+        "nameEn",
+        "taglineAr",
+        "descriptionAr",
+        "features",
+        "version",
+        "sizeMb",
+        "updatedAt",
+        "iconUrl",
+        "downloadUrl",
+        "isPublished"
+      ]
+    },
+    "ThemeSettings": {
+      "title": "ThemeSettings",
+      "description": "Seasonal theme and announcement banner configuration stored at settings/theme. Publicly readable; writable by admins only.",
+      "type": "object",
+      "properties": {
+        "season": {
+          "type": "string",
+          "description": "Active seasonal theme preset identifier.",
+          "enum": ["default", "ramadan", "eid_fitr", "eid_adha", "newyear"]
+        },
+        "primaryColor": {
+          "type": "string",
+          "description": "Primary brand color as a hex string (e.g. #0E7C66).",
+          "minLength": 4,
+          "maxLength": 7,
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        "accentColor": {
+          "type": "string",
+          "description": "Accent highlight color as a hex string (e.g. #E6B85C).",
+          "minLength": 4,
+          "maxLength": 7,
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        "bannerText": {
+          "type": "string",
+          "description": "Optional seasonal banner message displayed across the site.",
+          "maxLength": 240
+        },
+        "bannerLink": {
+          "type": "string",
+          "description": "Optional URL (HTTPS or internal /path) opened when clicking the banner.",
+          "maxLength": 500
+        },
+        "bannerActive": {
+          "type": "boolean",
+          "description": "Controls whether the seasonal announcement banner is displayed."
+        },
+        "logoText": {
+          "type": "string",
+          "description": "Brand wordmark shown in the header and footer.",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      },
+      "required": [
+        "season",
+        "primaryColor",
+        "accentColor",
+        "bannerText",
+        "bannerLink",
+        "bannerActive",
+        "logoText"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Read-only server/console-managed marker document granting administrator privileges.",
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": "boolean",
+          "description": "Indicates the admin marker is active."
+        }
+      },
+      "required": ["active"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile stored at users/{uid}. Readable only by the owner; isDeveloper is managed strictly by admins.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "User email address matching the Firebase Auth token email.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown for the user account.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recording when the account profile was created."
+        },
+        "isDeveloper": {
+          "type": "boolean",
+          "description": "Admin-managed flag granting access to the developer app submission view."
+        },
+        "downloadsCount": {
+          "type": "number",
+          "description": "Total number of app downloads triggered by this user."
+        },
+        "uniqueAppsCount": {
+          "type": "number",
+          "description": "Number of distinct apps downloaded by this user."
+        },
+        "downloadedAppIds": {
+          "type": "array",
+          "description": "Bounded list (max 200) of distinct downloaded app IDs."
+        },
+        "downloadHistory": {
+          "type": "array",
+          "description": "Bounded list (max 100) of { appId, appName, downloadedAt } download records."
+        }
+      },
+      "required": ["email", "displayName", "createdAt"]
+    },
+    "SupportChat": {
+      "title": "SupportChat",
+      "description": "Support chat metadata per user stored at support_chats/{userId}.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "userEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "lastMessage": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "lastMessageAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "unreadForAdmin": {
+          "type": "number"
+        }
+      },
+      "required": ["userId", "userName", "userEmail", "lastMessage", "lastMessageAt", "unreadForAdmin"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Individual message inside a user support chat.",
+      "type": "object",
+      "properties": {
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["senderId", "senderName", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/apps/{appId}": {
+      "schema": {
+        "$ref": "#/entities/AppEntry"
+      },
+      "description": "Catalog of Windows and Android applications (iOS coming soon). Only documents with isPublished == true are publicly readable; verified developers can submit unpublished drafts."
+    },
+    "/settings/theme": {
+      "schema": {
+        "$ref": "#/entities/ThemeSettings"
+      },
+      "description": "Global seasonal theme configuration. Publicly readable (get only); writes are restricted strictly to verified admins."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminRole"
+      },
+      "description": "Admin role marker documents managed outside the client app."
+    },
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "User account profiles keyed by Firebase Auth UID. Owner-only read/create/update (displayName and bounded download counters/history only); isDeveloper is immutable by clients; list and delete denied."
+    },
+    "/support_chats/{userId}": {
+      "schema": {
+        "$ref": "#/entities/SupportChat"
+      },
+      "description": "Support chat document per user keyed by uid. Owner can read/create/increment unreadForAdmin; admins can read/list/update."
+    },
+    "/support_chats/{userId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/SupportMessage"
+      },
+      "description": "Support chat messages inside a user chat. Readable/creatable by chat owner and admins; updates and deletes are denied."
+    }
+  }
+}

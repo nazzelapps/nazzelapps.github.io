@@ -1,0 +1,6 @@
+{
+  "name": "نزّل",
+  "description": "تطبيقات عربية تختارها بثقة — منصة عربية لعرض وتحميل تطبيقات ويندوز وأندرويد، وقريباً للآيفون.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -6,6 +6,25 @@ export interface AuthValidationResult {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const MIN_PASSWORD_LENGTH = 6;
 
+/** إيميل الأدمن الأساسي — نفس الشرط المكتوب في قواعد Firestore (isAdmin). */
+export const BOOTSTRAP_ADMIN_EMAIL = 'mahamedalshhat@gmail.com';
+
+/**
+ * الأدمن الأساسي: نفس الإيميل، ومؤكَّد. القواعد بتشترط `email_verified == true`
+ * كمان، فمن غير التأكيد السيرفر هيرفض القراءة أصلًا.
+ */
+export function isBootstrapAdminUser(
+  user: { email?: string | null; emailVerified?: boolean | null } | null | undefined,
+): boolean {
+  if (!user) {
+    return false;
+  }
+  return (
+    (user.email ?? '').trim() === BOOTSTRAP_ADMIN_EMAIL &&
+    user.emailVerified === true
+  );
+}
+
 export function isValidEmail(email: string): boolean {
   const trimmed = email.trim();
   return trimmed.length >= 3 && trimmed.length <= 254 && EMAIL_PATTERN.test(trimmed);

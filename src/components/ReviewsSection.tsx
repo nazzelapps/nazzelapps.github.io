@@ -1,12 +1,19 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { User } from 'firebase/auth';
-import { Loader2, LogIn, MessageSquare, Send, Trash2 } from 'lucide-react';
+import { Loader2, LogIn, MessageSquare, Send, ShieldCheck, Trash2 } from 'lucide-react';
+import { checkAdminAccess } from '../services/authService';
 import {
   deleteAppReview,
+  loadReviewerAccounts,
   saveAppReview,
   subscribeToAppReviews,
 } from '../services/reviewsService';
-import type { AppEntry, AppReview, UserProfile } from '../types/app';
+import type {
+  AppEntry,
+  AppReview,
+  ReviewAuthorAccount,
+  UserProfile,
+} from '../types/app';
 import { formatArabicDisplayName } from '../utils/apps';
 import {
   buildRatingSummary,
@@ -16,7 +23,12 @@ import {
   formatReviewCount,
   formatReviewDate,
   matchesSentiment,
+  resolveReviewAuthorName,
+  REVIEW_AUTHOR_NAME_MAX,
   REVIEW_TEXT_MAX,
+  reviewAuthorLabel,
+  validateReviewName,
+  type ReviewNameMode,
   type ReviewSentiment,
 } from '../utils/reviews';
 import { StarPicker, StarRating } from './StarRating';
@@ -33,6 +45,11 @@ interface StatusMessage {
   tone: 'ok' | 'error';
   text: string;
 }
+
+const NAME_MODE_OPTIONS: ReadonlyArray<{ id: ReviewNameMode; label: string }> = [
+  { id: 'real', label: 'باسمي الحقيقي' },
+  { id: 'alias', label: 'اسم مستعار' },
+];
 
 function resolveDisplayName(
   currentUser: User | null,
@@ -66,10 +83,16 @@ export function ReviewsSection({
   const [loadError, setLoadError] = useState(false);
   const [draftRating, setDraftRating] = useState(0);
   const [draftText, setDraftText] = useState('');
+  const [nameMode, setNameMode] = useState<ReviewNameMode>('real');
+  const [aliasDraft, setAliasDraft] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState<StatusMessage | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [sentiment, setSentiment] = useState<ReviewSentiment>('all');
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [authorAccounts, setAuthorAccounts] = useState<
+    Record<string, ReviewAuthorAccount>
+  >({});
 
   useEffect(() => {
     let active = true;
@@ -101,24 +124,84 @@ export function ReviewsSection({
     };
   }, [app.id]);
 
+  // الأدمن بس هو اللي بيشوف الحساب الحقيقي ورا الاسم المستعار.
+  useEffect(() => {
+    let active = true;
+
+    if (!currentUser) {
+      setIsAdmin(false);
+      return () => {
+        active = false;
+      };
+    }
+
+    setIsAdmin(false);
+    void checkAdminAccess(currentUser).then((allowed) => {
+      if (active) {
+        setIsAdmin(allowed);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [currentUser]);
+
   const myReview = currentUser
     ? reviews.find((review) => review.userId === currentUser.uid)
     : undefined;
 
   const mySignature = myReview
-    ? `${myReview.id}:${myReview.updatedAt?.getTime() ?? 0}:${myReview.rating}:${myReview.text}`
+    ? `${myReview.id}:${myReview.updatedAt?.getTime() ?? 0}:${myReview.rating}:${myReview.isAlias ? 'alias' : 'real'}:${myReview.userName}:${myReview.text}`
     : 'none';
 
   useEffect(() => {
     if (myReview) {
       setDraftRating(myReview.rating);
       setDraftText(myReview.text);
+      setNameMode(myReview.isAlias ? 'alias' : 'real');
+      setAliasDraft(myReview.isAlias ? myReview.userName : '');
       return;
     }
     setDraftRating(0);
     setDraftText('');
+    setNameMode('real');
+    setAliasDraft('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mySignature, app.id]);
+
+  // الحساب الحقيقي بيتحمّل للأدمن بس، ولو مفيش تقييم باسم مستعار مفيش أي قراءة.
+  const aliasAuthorIds = useMemo(
+    () =>
+      reviews
+        .filter((review) => review.isAlias)
+        .map((review) => review.userId),
+    [reviews],
+  );
+
+  const aliasAuthorKey = aliasAuthorIds.join(',');
+
+  useEffect(() => {
+    let active = true;
+
+    if (!isAdmin || !aliasAuthorKey) {
+      setAuthorAccounts({});
+      return () => {
+        active = false;
+      };
+    }
+
+    void loadReviewerAccounts(aliasAuthorIds).then((accounts) => {
+      if (active) {
+        setAuthorAccounts(accounts);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, aliasAuthorKey]);
 
   const summary = useMemo(
     () => buildRatingSummary(app.id, reviews.map((review) => review.rating)),
@@ -148,6 +231,13 @@ export function ReviewsSection({
 
   const displayName = resolveDisplayName(currentUser, userProfile);
 
+  const cleanAliasDraft = aliasDraft.trim().slice(0, REVIEW_AUTHOR_NAME_MAX);
+
+  const previewName =
+    nameMode === 'alias'
+      ? cleanAliasDraft || 'لسه مختارتش اسم'
+      : displayName;
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
@@ -160,13 +250,23 @@ export function ReviewsSection({
       return;
     }
 
+    const nameCheck = validateReviewName(nameMode, aliasDraft);
+    if (!nameCheck.valid) {
+      setStatus({
+        tone: 'error',
+        text: nameCheck.error ?? 'راجع الاسم اللي هيظهر مع تقييمك.',
+      });
+      return;
+    }
+
     setSubmitting(true);
     setStatus(null);
 
     try {
       await saveAppReview(currentUser, {
         appId: app.id,
-        userName: displayName,
+        userName: resolveReviewAuthorName(nameMode, displayName, aliasDraft),
+        isAlias: nameMode === 'alias',
         rating: draftRating,
         text: draftText,
       });
@@ -251,7 +351,8 @@ export function ReviewsSection({
                 {myReview ? 'عدّل تقييمك' : 'قيّم التطبيق'}
               </p>
               <p className="mt-0.5 text-xs font-normal text-nazzel-muted">
-                تقييمك هيظهر باسمك: {displayName}
+                تقييمك هيظهر باسم:{' '}
+                <span className="font-bold text-nazzel-text">{previewName}</span>
               </p>
             </div>
             <StarPicker
@@ -263,6 +364,82 @@ export function ReviewsSection({
               disabled={submitting}
               size="lg"
             />
+          </div>
+
+          <div className="mt-4 rounded-xl border border-nazzel-border bg-nazzel-card p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-nazzel-text">
+                تحب تقييمك يظهر باسم إيه؟
+              </p>
+              <div
+                role="group"
+                aria-label="طريقة عرض اسمك مع التقييم"
+                className="flex flex-wrap items-center gap-2"
+              >
+                {NAME_MODE_OPTIONS.map((option) => {
+                  const active = nameMode === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => {
+                        setNameMode(option.id);
+                        setStatus(null);
+                      }}
+                      aria-pressed={active}
+                      disabled={submitting}
+                      className={`inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green disabled:cursor-not-allowed disabled:opacity-60 ${
+                        active
+                          ? 'border-transparent bg-nazzel-header text-nazzel-header-text'
+                          : 'border-nazzel-border bg-nazzel-card text-nazzel-muted hover:bg-nazzel-green-soft hover:text-nazzel-text'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {nameMode === 'alias' ? (
+              <div className="mt-3">
+                <label
+                  htmlFor="nazzel-review-alias"
+                  className="block text-xs font-semibold text-nazzel-text"
+                >
+                  الاسم المستعار
+                </label>
+                <input
+                  id="nazzel-review-alias"
+                  type="text"
+                  value={aliasDraft}
+                  onChange={(event) => {
+                    setAliasDraft(
+                      event.target.value.slice(0, REVIEW_AUTHOR_NAME_MAX),
+                    );
+                    setStatus(null);
+                  }}
+                  maxLength={REVIEW_AUTHOR_NAME_MAX}
+                  disabled={submitting}
+                  placeholder="مثال: أبو حمزة"
+                  autoComplete="off"
+                  className="mt-1.5 w-full rounded-lg border border-nazzel-border bg-nazzel-card px-3.5 py-2.5 text-right text-sm text-nazzel-text placeholder:text-nazzel-muted/75 transition-colors focus:border-nazzel-green focus:outline-none focus:ring-2 focus:ring-nazzel-green/20 disabled:opacity-60"
+                />
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-normal text-nazzel-muted tabular-nums">
+                    {aliasDraft.length} / {REVIEW_AUTHOR_NAME_MAX}
+                  </span>
+                  <span className="text-xs font-normal text-nazzel-muted">
+                    حسابك الحقيقي مش هيظهر للناس — الأدمن بس هو اللي يقدر
+                    يشوفه.
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <p className="mt-2 text-xs font-normal text-nazzel-muted">
+                هيظهر الاسم اللي في حسابك. عايز تخفيه؟ اختار «اسم مستعار».
+              </p>
+            )}
           </div>
 
           <label
@@ -364,7 +541,8 @@ export function ReviewsSection({
               عايز تقيّم التطبيق؟
             </p>
             <p className="mt-0.5 text-xs font-normal text-nazzel-muted">
-              سجّل دخولك الأول، وتقييمك هيظهر باسمك وهتقدر تعدّله في أي وقت.
+              سجّل دخولك الأول، وتقييمك هيظهر باسمك أو باسم مستعار تختاره،
+              وهتقدر تعدّله في أي وقت.
             </p>
           </div>
           <button
@@ -472,17 +650,17 @@ export function ReviewsSection({
           <ul className="space-y-3">
             {visibleReviews.map((review) => {
               const isOwn = review.userId === currentUser?.uid;
-              const reviewerName = formatArabicDisplayName(
-                review.userName,
-                'مستخدم نزّل',
-              );
+              const reviewerName = reviewAuthorLabel(review);
+              const authorAccount = authorAccounts[review.userId];
+              const showAuthorAccount = isAdmin && review.isAlias;
+
               return (
                 <li
                   key={review.id}
                   className="rounded-xl border border-nazzel-border bg-nazzel-card p-4"
                 >
                   <div className="flex items-start gap-3">
-                    {review.userPhotoUrl ? (
+                    {review.userPhotoUrl && !review.isAlias ? (
                       <img
                         src={review.userPhotoUrl}
                         alt=""
@@ -524,6 +702,37 @@ export function ReviewsSection({
                         <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-nazzel-text">
                           {review.text}
                         </p>
+                      )}
+
+                      {showAuthorAccount && (
+                        <div className="mt-2.5 rounded-lg border border-dashed border-nazzel-border-strong/70 bg-nazzel-bg/60 px-3 py-2">
+                          <p className="flex items-center gap-1.5 text-xs font-bold text-nazzel-text">
+                            <ShieldCheck
+                              className="h-3.5 w-3.5 shrink-0 text-nazzel-green"
+                              aria-hidden="true"
+                            />
+                            <span>الحساب الحقيقي — للأدمن فقط</span>
+                          </p>
+                          {authorAccount ? (
+                            <p className="mt-1 text-xs font-normal text-nazzel-muted">
+                              {authorAccount.displayName || 'بدون اسم'}{' '}
+                              <span aria-hidden="true">·</span>{' '}
+                              <span dir="ltr" className="inline-block break-all">
+                                {authorAccount.email || 'بدون إيميل'}
+                              </span>
+                            </p>
+                          ) : (
+                            <p className="mt-1 text-xs font-normal text-nazzel-muted">
+                              بيانات الحساب مش متاحة دلوقتي.
+                            </p>
+                          )}
+                          <p
+                            dir="ltr"
+                            className="mt-0.5 break-all text-[11px] font-normal text-nazzel-muted/80"
+                          >
+                            UID: {review.userId}
+                          </p>
+                        </div>
                       )}
                     </div>
                   </div>

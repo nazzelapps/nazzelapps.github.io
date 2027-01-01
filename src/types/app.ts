@@ -86,12 +86,22 @@ export interface AppReview {
   id: string;
   appId: string;
   userId: string;
+  /** الاسم اللي بيتعرض للناس: الاسم الحقيقي أو الاسم المستعار اللي اختاره صاحب التقييم. */
   userName: string;
+  /** true لما userName يكون اسم مستعار اختاره المستخدم بنفسه. */
+  isAlias: boolean;
   userPhotoUrl?: string;
   rating: number;
   text: string;
   createdAt: Date | null;
   updatedAt: Date | null;
+}
+
+/** الحساب الحقيقي ورا التقييم — بيتقرأ من users/{uid} وبيظهر للأدمن بس. */
+export interface ReviewAuthorAccount {
+  userId: string;
+  email: string;
+  displayName: string;
 }
 
 export interface AppRatingSummary {

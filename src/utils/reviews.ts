@@ -1,7 +1,74 @@
 import type { AppRatingSummary, AppReview } from '../types/app';
+import { formatArabicDisplayName } from './apps';
 
 /** أقصى طول لنص التقييم — نفس الحد المفروض في قواعد Firestore. */
 export const REVIEW_TEXT_MAX = 1000;
+
+/** أقصى طول لاسم صاحب التقييم (حقيقي أو مستعار) — نفس حد users/{uid}.displayName. */
+export const REVIEW_AUTHOR_NAME_MAX = 60;
+
+/** الاسم اللي اختاره المستخدم قبل الحفظ: اسمه الحقيقي أو اسم مستعار. */
+export type ReviewNameMode = 'real' | 'alias';
+
+export interface ReviewNameValidation {
+  valid: boolean;
+  error: string | null;
+}
+
+/** يتحقق من الاسم اللي هيظهر: الاسم الحقيقي جاهز دايمًا، والاسم المستعار لازم يتكتب. */
+export function validateReviewName(
+  mode: ReviewNameMode,
+  alias: string,
+): ReviewNameValidation {
+  if (mode !== 'alias') {
+    return { valid: true, error: null };
+  }
+  const cleanAlias = alias.trim();
+  if (!cleanAlias) {
+    return {
+      valid: false,
+      error: 'اكتب الاسم المستعار اللي عايز يظهر مع تقييمك.',
+    };
+  }
+  if (Array.from(cleanAlias).length > REVIEW_AUTHOR_NAME_MAX) {
+    return {
+      valid: false,
+      error: `الاسم المستعار طويل — الحد الأقصى ${REVIEW_AUTHOR_NAME_MAX} حرف.`,
+    };
+  }
+  return { valid: true, error: null };
+}
+
+/** الاسم اللي بيتحفظ في مستند التقييم حسب اختيار المستخدم. */
+export function resolveReviewAuthorName(
+  mode: ReviewNameMode,
+  realName: string,
+  alias: string,
+): string {
+  const cleanAlias = alias.trim().slice(0, REVIEW_AUTHOR_NAME_MAX);
+  if (mode === 'alias' && cleanAlias) {
+    return cleanAlias;
+  }
+  return (
+    realName.trim().slice(0, REVIEW_AUTHOR_NAME_MAX) || 'مستخدم نزّل'
+  );
+}
+
+/**
+ * الاسم اللي بيتعرض في قائمة التقييمات.
+ * الاسم المستعار بيتعرض زي ما المستخدم كتبه بالحرف (حتى لو لاتيني)،
+ * والاسم الحقيقي بيمر على نفس تنسيق الموقع المعتاد.
+ */
+export function reviewAuthorLabel(
+  review: Pick<AppReview, 'userName' | 'isAlias'>,
+  fallback = 'مستخدم نزّل',
+): string {
+  const cleanName = review.userName.trim().slice(0, REVIEW_AUTHOR_NAME_MAX);
+  if (review.isAlias) {
+    return cleanName || fallback;
+  }
+  return formatArabicDisplayName(cleanName, fallback);
+}
 
 /** اسم مستند التقييم: مستند واحد لكل مستخدم لكل تطبيق. */
 export function reviewDocId(userId: string, appId: string): string {

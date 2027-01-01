@@ -13,7 +13,11 @@ import {
   where,
 } from 'firebase/firestore';
 import { db } from '../firebase';
-import type { AppReview, RatingSummaryMap } from '../types/app';
+import type {
+  AppReview,
+  RatingSummaryMap,
+  ReviewAuthorAccount,
+} from '../types/app';
 import { formatArabicConsoleError } from '../utils/access';
 import {
   buildRatingSummary,
@@ -25,6 +29,8 @@ import {
 const REVIEWS_COLLECTION = 'reviews';
 const SUMMARY_SCAN_LIMIT = 1000;
 const APP_REVIEWS_LIMIT = 60;
+/** أقصى عدد حسابات بندور عليها لتقييمات صفحة واحدة (بنفس حد التقييمات المعروضة). */
+const REVIEWER_LOOKUP_LIMIT = APP_REVIEWS_LIMIT;
 
 function toDateValue(value: unknown): Date | null {
   if (value instanceof Date) {
@@ -77,6 +83,7 @@ export function sanitizeReview(
     appId,
     userId,
     userName,
+    isAlias: data.isAlias === true,
     ...(photo ? { userPhotoUrl: photo } : {}),
     rating: Math.round(rating),
     text: readString(data.text, REVIEW_TEXT_MAX),
@@ -157,7 +164,10 @@ export function subscribeToAppReviews(
 
 export interface SaveReviewInput {
   appId: string;
+  /** الاسم اللي بيتعرض للناس (الاسم الحقيقي أو الاسم المستعار). */
   userName: string;
+  /** true لما userName يكون اسم مستعار اختاره المستخدم. */
+  isAlias: boolean;
   rating: number;
   text: string;
 }
@@ -179,6 +189,7 @@ export async function saveAppReview(
     userId: user.uid,
     userName:
       input.userName.trim().slice(0, 60) || user.displayName || 'مستخدم نزّل',
+    isAlias: input.isAlias === true,
     rating: Math.min(5, Math.max(1, Math.round(input.rating))),
     text: input.text.trim().slice(0, REVIEW_TEXT_MAX),
     createdAt,
@@ -197,6 +208,50 @@ export async function saveAppReview(
     );
     throw error;
   }
+}
+
+/**
+ * يقرأ الحساب الحقيقي لأصحاب التقييمات من `users/{uid}`.
+ * للأدمن بس — القواعد بتسمح بقراءة مستند المستخدم للمالك أو للأدمن،
+ * فأي حد تاني النداء ده هيرجع فاضي.
+ * كل مستند بيتقرأ لوحده (`get`) لأن `list` على users مقفول في القواعد.
+ */
+export async function loadReviewerAccounts(
+  userIds: string[],
+): Promise<Record<string, ReviewAuthorAccount>> {
+  const uniqueIds = Array.from(
+    new Set(
+      userIds
+        .filter((userId): userId is string => typeof userId === 'string')
+        .map((userId) => userId.trim())
+        .filter((userId) => userId.length > 0),
+    ),
+  ).slice(0, REVIEWER_LOOKUP_LIMIT);
+
+  const accounts: Record<string, ReviewAuthorAccount> = {};
+
+  await Promise.all(
+    uniqueIds.map(async (userId) => {
+      try {
+        const snap = await getDoc(doc(db, 'users', userId));
+        if (!snap.exists()) {
+          return;
+        }
+        const data = snap.data() as Record<string, unknown>;
+        accounts[userId] = {
+          userId,
+          email: readString(data.email, 254),
+          displayName: readString(data.displayName, 60),
+        };
+      } catch (error) {
+        console.error(
+          formatArabicConsoleError('تعذّر تحميل بيانات صاحب التقييم من Firestore', error),
+        );
+      }
+    }),
+  );
+
+  return accounts;
 }
 
 /** يحذف تقييم المستخدم لنفسه. */

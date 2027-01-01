@@ -29,7 +29,7 @@ import {
   sanitizeDownloadedAppIds,
   sanitizeDownloadHistory,
 } from '../utils/account';
-import { deriveDisplayName } from '../utils/auth';
+import { deriveDisplayName, isBootstrapAdminUser } from '../utils/auth';
 
 function toProfileDate(value: unknown, fallbackIso?: string): Date | null {
   if (value instanceof Date && !Number.isNaN(value.getTime())) {
@@ -265,6 +265,27 @@ export async function changeUserPassword(
   } catch (error) {
     console.error(formatArabicConsoleError('تعذّر تغيير كلمة المرور', error));
     throw error;
+  }
+}
+
+/**
+ * هل الحساب ده أدمن؟ نفس شرط قواعد Firestore بالحرف:
+ * إيميل الأدمن الأساسي ومؤكَّد، أو مستند في `admins/{uid}`.
+ * أي فشل في القراءة معناه «مش أدمن» — مفيش وصول بالغلط.
+ */
+export async function checkAdminAccess(user: User | null): Promise<boolean> {
+  if (!user) {
+    return false;
+  }
+  if (isBootstrapAdminUser(user)) {
+    return true;
+  }
+  try {
+    const adminSnap = await getDoc(doc(db, 'admins', user.uid));
+    return adminSnap.exists();
+  } catch (error) {
+    console.error(formatArabicConsoleError('تعذّر التحقق من صلاحية الأدمن', error));
+    return false;
   }
 }
 

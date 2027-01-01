@@ -19,6 +19,7 @@ import {
 import { formatRatingAverage, formatReviewCount } from '../utils/reviews';
 import { AppIcon } from './AppIcon';
 import { ReviewsSection } from './ReviewsSection';
+import { ShareAppButton } from './ShareAppButton';
 import { StarRating } from './StarRating';
 
 interface AppDetailViewProps {
@@ -172,6 +173,7 @@ export function AppDetailView({
               <span>تحميل</span>
             </button>
           )}
+          <ShareAppButton app={app} />
           <span className="text-sm font-normal text-nazzel-muted">
             متاح لـ: {formatPlatforms(app.platforms)}
           </span>

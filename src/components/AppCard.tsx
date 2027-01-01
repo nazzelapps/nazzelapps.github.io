@@ -13,6 +13,7 @@ import {
   formatReviewCountShort,
 } from '../utils/reviews';
 import { AppIcon } from './AppIcon';
+import { ShareAppButton } from './ShareAppButton';
 import { StarRating } from './StarRating';
 
 interface AppCardProps {
@@ -141,6 +142,8 @@ export function AppCard({
         >
           التفاصيل
         </button>
+
+        <ShareAppButton app={app} variant="card" />
       </div>
     </article>
   );

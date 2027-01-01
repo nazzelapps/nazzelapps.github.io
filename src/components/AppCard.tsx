@@ -1,4 +1,4 @@
-import { Download } from 'lucide-react';
+import { Clock, Download } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import type { AppEntry, AppRatingSummary, AppStats } from '../types/app';
 import {
@@ -6,6 +6,7 @@ import {
   formatDownloadsLabel,
   formatPlatforms,
   formatSizeMb,
+  isComingSoon,
 } from '../utils/apps';
 import {
   formatRatingAverage,
@@ -32,6 +33,7 @@ export function AppCard({
   onDownload,
 }: AppCardProps) {
   const { ref, visible } = useScrollReveal<HTMLElement>(Math.min(index * 55, 220));
+  const comingSoon = isComingSoon(app);
 
   return (
     <article
@@ -114,15 +116,22 @@ export function AppCard({
       </div>
 
       <div className="mt-4 flex items-center gap-3 border-t border-nazzel-border pt-4">
-        <button
-          type="button"
-          onClick={() => onDownload(app)}
-          aria-label={`تحميل ${app.nameAr}`}
-          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-transparent bg-nazzel-green px-4 py-2 text-sm font-bold text-nazzel-on-primary whitespace-nowrap transition-colors duration-200 hover:bg-nazzel-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
-        >
-          <Download className="h-4 w-4" aria-hidden="true" />
-          <span>تحميل</span>
-        </button>
+        {comingSoon ? (
+          <span className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-nazzel-border bg-nazzel-green-soft px-4 py-2 text-sm font-semibold text-nazzel-text whitespace-nowrap">
+            <Clock className="h-4 w-4" aria-hidden="true" />
+            <span>قريباً</span>
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onDownload(app)}
+            aria-label={`تحميل ${app.nameAr}`}
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg border border-transparent bg-nazzel-green px-4 py-2 text-sm font-bold text-nazzel-on-primary whitespace-nowrap transition-colors duration-200 hover:bg-nazzel-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green cursor-pointer"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>تحميل</span>
+          </button>
+        )}
 
         <button
           type="button"

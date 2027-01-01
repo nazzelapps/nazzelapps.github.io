@@ -1,5 +1,5 @@
 import type { User } from 'firebase/auth';
-import { ArrowRight, Check, Download } from 'lucide-react';
+import { ArrowRight, Check, Clock, Download } from 'lucide-react';
 import type {
   AppEntry,
   AppRatingSummary,
@@ -13,6 +13,7 @@ import {
   formatSizeMb,
   formatUpdatedAt,
   formatVisitsLabel,
+  isComingSoon,
   stripFeatureNumbering,
 } from '../utils/apps';
 import { formatRatingAverage, formatReviewCount } from '../utils/reviews';
@@ -49,6 +50,7 @@ export function AppDetailView({
 
   const visitsLabel = formatVisitsLabel(stats?.visits ?? 0);
   const developerLabel = formatArabicDisplayName(app.developerName, 'مطوّر عربي');
+  const comingSoon = isComingSoon(app);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-7 pb-8 sm:px-6 sm:pt-10 lg:px-8">
@@ -149,15 +151,27 @@ export function AppDetailView({
         </div>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-          <button
-            type="button"
-            onClick={() => onDownload(app)}
-            aria-label={`تحميل تطبيق ${app.nameAr}`}
-            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-nazzel-green px-8 py-3 text-base font-bold text-nazzel-on-primary transition-colors duration-200 hover:bg-nazzel-green-hover active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green sm:w-auto sm:min-w-[240px] cursor-pointer"
-          >
-            <Download className="h-5 w-5" aria-hidden="true" />
-            <span>تحميل</span>
-          </button>
+          {comingSoon ? (
+            <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+              <span className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg border border-nazzel-border bg-nazzel-green-soft px-8 py-3 text-base font-semibold text-nazzel-text whitespace-nowrap sm:w-auto sm:min-w-[240px]">
+                <Clock className="h-5 w-5" aria-hidden="true" />
+                <span>قريباً</span>
+              </span>
+              <span className="text-sm font-normal text-nazzel-muted">
+                لسه بيتطور
+              </span>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onDownload(app)}
+              aria-label={`تحميل تطبيق ${app.nameAr}`}
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-nazzel-green px-8 py-3 text-base font-bold text-nazzel-on-primary transition-colors duration-200 hover:bg-nazzel-green-hover active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green sm:w-auto sm:min-w-[240px] cursor-pointer"
+            >
+              <Download className="h-5 w-5" aria-hidden="true" />
+              <span>تحميل</span>
+            </button>
+          )}
           <span className="text-sm font-normal text-nazzel-muted">
             متاح لـ: {formatPlatforms(app.platforms)}
           </span>

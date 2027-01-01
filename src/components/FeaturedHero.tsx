@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Download } from 'lucide-react';
+import { ArrowLeft, Clock, Download } from 'lucide-react';
 import type { AppEntry, RatingSummaryMap, StatsMap } from '../types/app';
 import {
   formatDownloadsLabel,
   formatPlatforms,
   formatSizeMb,
+  isComingSoon,
 } from '../utils/apps';
 import {
   formatRatingAverage,
@@ -58,6 +59,7 @@ export function FeaturedHero({
 
   const safeIndex = activeIndex % apps.length;
   const app = apps[safeIndex];
+  const comingSoon = isComingSoon(app);
 
   return (
     <div
@@ -135,14 +137,21 @@ export function FeaturedHero({
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:min-w-[200px] lg:shrink-0 lg:flex-col lg:items-stretch">
-            <button
-              type="button"
-              onClick={() => onDownload(app)}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-nazzel-green px-6 py-3 text-base font-bold text-nazzel-on-primary transition-colors duration-200 hover:bg-nazzel-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer whitespace-nowrap"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              <span>تحميل</span>
-            </button>
+            {comingSoon ? (
+              <span className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg border border-white/35 bg-white/10 px-6 py-3 text-base font-semibold text-white whitespace-nowrap">
+                <Clock className="h-4 w-4" aria-hidden="true" />
+                <span>قريباً</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onDownload(app)}
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-nazzel-green px-6 py-3 text-base font-bold text-nazzel-on-primary transition-colors duration-200 hover:bg-nazzel-green-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer whitespace-nowrap"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                <span>تحميل</span>
+              </button>
+            )}
 
             <button
               type="button"

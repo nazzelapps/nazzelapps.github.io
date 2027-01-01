@@ -54,6 +54,15 @@ export function getPublishedApps(apps: AppEntry[]): AppEntry[] {
   return apps.filter((app) => app.isPublished === true);
 }
 
+/**
+ * التطبيق يعتبر «قريباً» لو مفيش رابط تحميل حقيقي:
+ * downloadUrl فاضي، أو "#"، أو أي حاجة مش رابط http(s) صالح.
+ */
+export function isComingSoon(app: Pick<AppEntry, 'downloadUrl'>): boolean {
+  const url = typeof app.downloadUrl === 'string' ? app.downloadUrl.trim() : '';
+  return !isSafeHttpUrl(url);
+}
+
 export function getFeaturedApps(apps: AppEntry[]): AppEntry[] {
   return apps
     .filter((app) => app.isPublished === true && app.isFeatured === true)

@@ -4,6 +4,8 @@ import type {
   CategoryFilter,
   PlatformFilter,
   RatingSummaryMap,
+  SiteStats,
+  StatsMap,
 } from '../types/app';
 import {
   computePlatformStats,
@@ -18,6 +20,8 @@ import { StatsBar } from './StatsBar';
 interface HomeViewProps {
   apps: AppEntry[];
   ratings: RatingSummaryMap;
+  stats: StatsMap;
+  site: SiteStats;
   loading: boolean;
   error: string | null;
   searchQuery: string;
@@ -34,6 +38,8 @@ interface HomeViewProps {
 export function HomeView({
   apps,
   ratings,
+  stats,
+  site,
   loading,
   error,
   searchQuery,
@@ -47,7 +53,7 @@ export function HomeView({
   onDownloadApp,
 }: HomeViewProps) {
   const featuredApps = getFeaturedApps(apps);
-  const stats = computePlatformStats(apps);
+  const platformStats = computePlatformStats(apps);
   const filteredApps = filterApps(
     apps,
     searchQuery,
@@ -67,11 +73,12 @@ export function HomeView({
             <FeaturedHero
               apps={featuredApps}
               ratings={ratings}
+              stats={stats}
               onDownload={onDownloadApp}
               onDetails={onSelectApp}
             />
           )}
-          <StatsBar stats={stats} />
+          <StatsBar stats={platformStats} site={site} />
         </>
       )}
 
@@ -198,6 +205,7 @@ export function HomeView({
                   app={app}
                   index={index}
                   rating={ratings[app.id]}
+                  stats={stats[app.id]}
                   onSelect={onSelectApp}
                   onDownload={onDownloadApp}
                 />

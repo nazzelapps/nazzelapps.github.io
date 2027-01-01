@@ -102,6 +102,19 @@ export interface AppRatingSummary {
 
 export type RatingSummaryMap = Record<string, AppRatingSummary>;
 
+export interface AppStats {
+  appId: string;
+  visits: number;
+  downloads: number;
+}
+
+export interface SiteStats {
+  visits: number;
+  downloads: number;
+}
+
+export type StatsMap = Record<string, AppStats>;
+
 export type RouteState =
   | { view: 'landing' }
   | { view: 'apps' }

@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import type { AppEntry, AppRatingSummary } from '../types/app';
+import type { AppEntry, AppRatingSummary, AppStats } from '../types/app';
 import {
   formatDownloadsCount,
   formatPlatforms,
@@ -17,6 +17,7 @@ interface AppCardProps {
   app: AppEntry;
   index: number;
   rating?: AppRatingSummary;
+  stats?: AppStats;
   onSelect: (appId: string) => void;
   onDownload: (app: AppEntry) => void;
 }
@@ -25,6 +26,7 @@ export function AppCard({
   app,
   index,
   rating,
+  stats,
   onSelect,
   onDownload,
 }: AppCardProps) {
@@ -103,7 +105,7 @@ export function AppCard({
         <span aria-hidden="true" className="text-nazzel-muted">
           ·
         </span>
-        <span>{formatDownloadsCount(app.downloadsCount)} تحميل</span>
+        <span>{formatDownloadsCount(stats?.downloads ?? 0)} تحميل</span>
         <span aria-hidden="true" className="text-nazzel-muted">
           ·
         </span>

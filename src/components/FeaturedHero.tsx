@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, Download } from 'lucide-react';
-import type { AppEntry, RatingSummaryMap } from '../types/app';
+import type { AppEntry, RatingSummaryMap, StatsMap } from '../types/app';
 import {
   formatDownloadsCount,
   formatPlatforms,
@@ -16,6 +16,7 @@ import { StarRating } from './StarRating';
 interface FeaturedHeroProps {
   apps: AppEntry[];
   ratings?: RatingSummaryMap;
+  stats?: StatsMap;
   onDownload: (app: AppEntry) => void;
   onDetails: (appId: string) => void;
 }
@@ -23,6 +24,7 @@ interface FeaturedHeroProps {
 export function FeaturedHero({
   apps,
   ratings,
+  stats,
   onDownload,
   onDetails,
 }: FeaturedHeroProps) {
@@ -112,7 +114,7 @@ export function FeaturedHero({
                 <span aria-hidden="true" className="text-white/40">
                   ·
                 </span>
-                <span>{formatDownloadsCount(app.downloadsCount)} تحميل</span>
+                <span>{formatDownloadsCount(stats?.[app.id]?.downloads ?? 0)} تحميل</span>
                 <span aria-hidden="true" className="text-white/40">
                   ·
                 </span>

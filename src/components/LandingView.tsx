@@ -9,7 +9,12 @@ import {
   Star,
 } from 'lucide-react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import type { AppEntry, RatingSummaryMap } from '../types/app';
+import type {
+  AppEntry,
+  RatingSummaryMap,
+  SiteStats,
+  StatsMap,
+} from '../types/app';
 import {
   computePlatformStats,
   formatDownloadsCount,
@@ -29,6 +34,8 @@ import { StatsBar } from './StatsBar';
 interface LandingViewProps {
   apps: AppEntry[];
   ratings: RatingSummaryMap;
+  stats: StatsMap;
+  site: SiteStats;
   onBrowseApps: () => void;
   onAddApp: () => void;
   onSelectApp: (appId: string) => void;
@@ -78,6 +85,8 @@ const MARQUEE_ITEMS = [
 export function LandingView({
   apps,
   ratings,
+  stats,
+  site,
   onBrowseApps,
   onAddApp,
   onSelectApp,
@@ -87,7 +96,7 @@ export function LandingView({
   const [activeIndex, setActiveIndex] = useState(0);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
-  const stats = computePlatformStats(apps);
+  const platformStats = computePlatformStats(apps);
   const whyReveal = useScrollReveal<HTMLElement>(0);
   const previewReveal = useScrollReveal<HTMLElement>(0);
   const ctaReveal = useScrollReveal<HTMLElement>(0);
@@ -311,7 +320,7 @@ export function LandingView({
 
                       <div className="mt-4 flex items-center gap-2 text-xs text-nazzel-muted tabular-nums">
                         <span>
-                          {formatDownloadsCount(activeApp.downloadsCount)} تحميل
+                          {formatDownloadsCount(stats[activeApp.id]?.downloads ?? 0)} تحميل
                         </span>
                         <span aria-hidden="true" className="text-nazzel-muted">
                           ·
@@ -366,7 +375,7 @@ export function LandingView({
 
       {/* Section 2: Animated Stats bar */}
       <div className="relative z-20 mx-auto -mt-11 max-w-6xl px-4 sm:px-6 lg:px-8">
-        <StatsBar stats={stats} />
+        <StatsBar stats={platformStats} site={site} />
       </div>
 
       {/* Smooth flowing category/app highlight marquee */}
@@ -486,6 +495,7 @@ export function LandingView({
                 app={app}
                 index={index}
                 rating={ratings[app.id]}
+                stats={stats[app.id]}
                 onSelect={onSelectApp}
                 onDownload={onDownloadApp}
               />

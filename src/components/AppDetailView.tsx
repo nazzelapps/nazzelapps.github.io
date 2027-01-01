@@ -3,6 +3,7 @@ import { ArrowRight, Check, Download } from 'lucide-react';
 import type {
   AppEntry,
   AppRatingSummary,
+  AppStats,
   UserProfile,
 } from '../types/app';
 import {
@@ -19,6 +20,7 @@ import { StarRating } from './StarRating';
 interface AppDetailViewProps {
   app: AppEntry | undefined;
   rating?: AppRatingSummary;
+  stats?: AppStats;
   currentUser: User | null;
   userProfile: UserProfile | null;
   onBack: () => void;
@@ -30,6 +32,7 @@ interface AppDetailViewProps {
 export function AppDetailView({
   app,
   rating,
+  stats,
   currentUser,
   userProfile,
   onBack,
@@ -98,7 +101,13 @@ export function AppDetailView({
                 ·
               </span>
               <span className="font-normal text-nazzel-muted">
-                {formatDownloadsCount(app.downloadsCount)} تحميل
+                {formatDownloadsCount(stats?.downloads ?? 0)} تحميل
+              </span>
+              <span aria-hidden="true" className="text-nazzel-muted">
+                ·
+              </span>
+              <span className="font-normal text-nazzel-muted">
+                {formatDownloadsCount(stats?.visits ?? 0)} زيارة
               </span>
             </div>
             <p className="mt-3 text-[15px] leading-relaxed text-nazzel-muted">

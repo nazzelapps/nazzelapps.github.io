@@ -18,6 +18,14 @@ import { SeasonDecor } from './components/SeasonDecor';
 import { loadPublishedApps } from './services/appsService';
 import { loadRatingSummaries } from './services/reviewsService';
 import {
+  EMPTY_STATS_SNAPSHOT,
+  recordAppVisit,
+  recordDownload,
+  recordSiteVisit,
+  subscribeToStats,
+  type StatsSnapshot,
+} from './services/statsService';
+import {
   loadUserProfile,
   recordUserDownload,
   signOutUser,
@@ -58,6 +66,7 @@ function NazzelShell() {
   );
   const [apps, setApps] = useState<AppEntry[]>([]);
   const [ratingSummaries, setRatingSummaries] = useState<RatingSummaryMap>({});
+  const [stats, setStats] = useState<StatsSnapshot>(EMPTY_STATS_SNAPSHOT);
   const [authReady, setAuthReady] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
@@ -113,6 +122,20 @@ function NazzelShell() {
   useEffect(() => {
     void refreshRatings();
   }, [refreshRatings]);
+
+  useEffect(() => {
+    recordSiteVisit();
+    const unsubscribe = subscribeToStats(setStats);
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (route.view === 'app') {
+      recordAppVisit(route.appId);
+    }
+  }, [route]);
 
   useEffect(() => {
     const unsubscribe = subscribeToAuthState((user) => {
@@ -224,6 +247,7 @@ function NazzelShell() {
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        recordDownload(app.id);
         showToast(`بدأ تجهيز تحميل «${app.nameAr}» من الرابط الرسمي.`);
         return;
       }
@@ -330,6 +354,8 @@ function NazzelShell() {
           <LandingView
             apps={apps}
             ratings={ratingSummaries}
+            stats={stats.apps}
+            site={stats.site}
             onBrowseApps={() => navigate({ view: 'apps' })}
             onAddApp={() => navigate({ view: 'add-app' })}
             onSelectApp={(appId) => navigate({ view: 'app', appId })}
@@ -341,6 +367,8 @@ function NazzelShell() {
           <HomeView
             apps={apps}
             ratings={ratingSummaries}
+            stats={stats.apps}
+            site={stats.site}
             loading={isAppsLoading}
             error={error}
             searchQuery={searchQuery}
@@ -359,6 +387,7 @@ function NazzelShell() {
           <AppDetailView
             app={selectedApp}
             rating={ratingSummaries[selectedApp.id]}
+            stats={stats.apps[selectedApp.id]}
             currentUser={currentUser}
             userProfile={userProfile}
             onBack={() => navigate({ view: 'apps' })}

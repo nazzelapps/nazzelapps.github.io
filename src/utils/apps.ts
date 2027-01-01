@@ -45,6 +45,7 @@ const LIMITS = {
   version: 40,
   updatedAt: 40,
   url: 500,
+  icon: 400000,
   sizeMbMax: 50000,
   developerName: 120,
 } as const;
@@ -315,7 +316,7 @@ export function sanitizeAppDoc(id: string, raw: Record<string, unknown>): AppEnt
     Number.isFinite(rawSize) && rawSize >= 0 && rawSize <= LIMITS.sizeMbMax ? rawSize : 0;
 
   const updatedAt = normalizeUpdatedAtRaw(raw.updatedAt);
-  const rawIconUrl = clampString(raw.iconUrl, LIMITS.url);
+  const rawIconUrl = clampString(raw.iconUrl, LIMITS.icon);
   const iconUrl = isSafeImageSource(rawIconUrl) ? rawIconUrl : '';
   const rawDownloadUrl = clampString(raw.downloadUrl, LIMITS.url);
   const downloadUrl = isSafeHttpUrl(rawDownloadUrl) ? rawDownloadUrl : '';

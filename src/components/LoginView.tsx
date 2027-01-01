@@ -282,34 +282,6 @@ export function LoginView({
           </div>
         )}
 
-        {/* Google sign-in — same action for both tabs; a new Google account is created on first use. */}
-        <button
-          type="button"
-          onClick={() => void handleGoogleSignIn()}
-          disabled={busy}
-          aria-label="المتابعة باستخدام حساب Google"
-          aria-busy={googleLoading}
-          className="mt-5 inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-[12px] border border-nazzel-border-strong bg-nazzel-card px-6 py-3 text-[15px] font-bold text-nazzel-text shadow-[0_2px_10px_rgba(0,0,0,0.10)] transition-all hover:border-nazzel-gold hover:bg-nazzel-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green disabled:opacity-65 cursor-pointer"
-        >
-          {googleLoading ? (
-            <Loader2
-              className="h-4 w-4 animate-spin text-nazzel-green"
-              aria-hidden="true"
-            />
-          ) : (
-            <GoogleIcon className="h-5 w-5" />
-          )}
-          <span aria-live="polite">
-            {googleLoading ? 'جارٍ فتح نافذة Google…' : 'المتابعة باستخدام Google'}
-          </span>
-        </button>
-
-        <div className="mt-5 flex items-center gap-3">
-          <span className="h-px flex-1 bg-nazzel-border" aria-hidden="true" />
-          <span className="text-xs font-semibold text-nazzel-muted">أو بالإيميل</span>
-          <span className="h-px flex-1 bg-nazzel-border" aria-hidden="true" />
-        </div>
-
         <form
           id="auth-form-panel"
           role="tabpanel"
@@ -449,6 +421,35 @@ export function LoginView({
             </span>
           </button>
         </form>
+
+
+        <div className="mt-5 flex items-center gap-3">
+          <span className="h-px flex-1 bg-nazzel-border" aria-hidden="true" />
+          <span className="text-xs font-semibold text-nazzel-muted">أو</span>
+          <span className="h-px flex-1 bg-nazzel-border" aria-hidden="true" />
+        </div>
+
+        {/* Google sign-in — same action for both tabs; a new Google account is created on first use. */}
+        <button
+          type="button"
+          onClick={() => void handleGoogleSignIn()}
+          disabled={busy}
+          aria-label="المتابعة باستخدام حساب Google"
+          aria-busy={googleLoading}
+          className="mt-5 inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 rounded-[12px] border border-nazzel-border-strong bg-nazzel-card px-6 py-3 text-[15px] font-bold text-nazzel-text shadow-[0_2px_10px_rgba(0,0,0,0.10)] transition-all hover:border-nazzel-gold hover:bg-nazzel-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-nazzel-green disabled:opacity-65 cursor-pointer"
+        >
+          {googleLoading ? (
+            <Loader2
+              className="h-4 w-4 animate-spin text-nazzel-green"
+              aria-hidden="true"
+            />
+          ) : (
+            <GoogleIcon className="h-5 w-5" />
+          )}
+          <span aria-live="polite">
+            {googleLoading ? 'جارٍ فتح نافذة Google…' : 'المتابعة باستخدام Google'}
+          </span>
+        </button>
 
         <p className="mt-6 text-center text-xs leading-relaxed text-nazzel-muted">
           التصفح متاح للجميع، والتحميل متاح بعد تسجيل الدخول.

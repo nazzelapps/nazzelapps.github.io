@@ -560,6 +560,889 @@ const NEW_YEAR_STYLES = `
 }
 `;
 
+const SHARED_SEASON_STYLES = `
+.nazzel-sz {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.nazzel-sz-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.7rem, 2vw, 1.5rem);
+  padding: 0 6vw clamp(1.5rem, 9vh, 6rem);
+  text-align: center;
+  background: color-mix(in srgb, var(--nazzel-bg) 90%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.06);
+  backdrop-filter: blur(10px) saturate(1.06);
+  transition: opacity 700ms ease, visibility 700ms ease;
+}
+
+.nazzel-sz[data-phase="done"] .nazzel-sz-stage {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.nazzel-sz-greeting {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.4rem, 1.1vw, 0.8rem);
+  max-width: 46rem;
+}
+
+.nazzel-sz-greet-big {
+  margin: 0;
+  font-size: clamp(1.15rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.55;
+  color: var(--nazzel-text);
+  text-wrap: balance;
+  text-shadow: 0 6px 26px color-mix(in srgb, var(--nazzel-accent) 24%, transparent);
+  animation: szGreetIn 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.nazzel-sz-greet-small {
+  margin: 0;
+  font-size: clamp(0.9rem, 1.85vw, 1.15rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--nazzel-muted);
+  animation: szGreetIn 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: 240ms;
+}
+
+.nazzel-sz-rule {
+  width: clamp(3rem, 11vw, 6.5rem);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--nazzel-accent) 70%, transparent),
+    transparent
+  );
+  animation: szRuleIn 700ms ease-out both;
+  animation-delay: 120ms;
+}
+
+.nazzel-sz-badge {
+  position: absolute;
+  inset-inline-end: clamp(0.75rem, 2vw, 1.5rem);
+  bottom: clamp(0.75rem, 2vw, 1.5rem);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--nazzel-accent) 42%, transparent);
+  background: color-mix(in srgb, var(--nazzel-card) 78%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--nazzel-text);
+  animation: szBadgeIn 700ms ease-out both;
+  animation-delay: 700ms;
+}
+
+.nazzel-sz-badge svg {
+  width: 14px;
+  height: 14px;
+  color: var(--nazzel-accent);
+}
+
+.nazzel-sz-sky {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.6rem, 2vw, 1.6rem);
+  color: var(--nazzel-accent);
+}
+
+.nazzel-sz-crescent {
+  width: clamp(2.6rem, 6vw, 4.2rem);
+  height: auto;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--nazzel-accent) 45%, transparent));
+}
+
+.nazzel-sz-star {
+  width: clamp(0.6rem, 1.4vw, 0.95rem);
+  height: auto;
+  opacity: 0;
+  animation: szTwinkle 2.6s ease-in-out infinite both;
+  animation-delay: var(--sz-star-delay, 0ms);
+}
+
+@media (max-width: 640px) {
+  .nazzel-sz-stage {
+    justify-content: flex-start;
+    padding-top: 20vh;
+  }
+
+}
+
+@keyframes szGreetIn {
+  0% {
+    opacity: 0;
+    transform: translateY(0.5em) scale(0.98);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+@keyframes szRuleIn {
+  from {
+    opacity: 0;
+    transform: scaleX(0.25);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes szBadgeIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes szTwinkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nazzel-sz-greet-big,
+  .nazzel-sz-greet-small,
+  .nazzel-sz-rule,
+  .nazzel-sz-badge,
+  .nazzel-sz-star {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+`;
+
+// مراحل المواسم التانية: ظهور الزينة، ثم التهنئة، ثم الاختفاء
+type SimplePhase = 'idle' | 'intro' | 'greeting' | 'done';
+
+const SIMPLE_GREETING_MS = 2600;
+const SIMPLE_DONE_MS = 6400;
+const SIMPLE_CALM_DONE_MS = 5200;
+
+const simpleIntroKey = (season: string): string => `nazzel:intro:${season}`;
+
+const RAMADAN_STYLES = `
+.nazzel-season-decor.nazzel-season-decor--ramadan {
+  opacity: 1;
+  z-index: 35;
+}
+
+.nazzel-rm-lanterns {
+  position: absolute;
+  inset: 0;
+  /* فوق ستارة التهنئة عشان الفوانيس تفضل منوّرة وقت الاحتفال */
+  z-index: 3;
+}
+
+.nazzel-rm-lantern {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation: rmSwing 5.4s ease-in-out infinite alternate;
+}
+
+.nazzel-rm-chain {
+  width: 1px;
+  height: calc(var(--rm-chain, 0px) * var(--rm-chain-scale, 1));
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--nazzel-accent) 55%, transparent)
+  );
+}
+
+.nazzel-rm-lamp {
+  position: relative;
+  width: calc(clamp(50px, 6.2vw, 86px) * var(--rm-scale, 1));
+}
+
+.nazzel-rm-lamp svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: color-mix(in srgb, var(--nazzel-accent) 84%, #ffffff);
+}
+
+.nazzel-rm-body {
+  fill: color-mix(in srgb, var(--nazzel-accent) 24%, transparent);
+}
+
+.nazzel-rm-glow {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 260%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--nazzel-accent) 62%, transparent) 0%,
+    color-mix(in srgb, var(--nazzel-accent) 26%, transparent) 34%,
+    transparent 70%
+  );
+  opacity: 0;
+}
+
+.nazzel-sz[data-phase="intro"] .nazzel-rm-glow,
+.nazzel-sz[data-phase="greeting"] .nazzel-rm-glow {
+  animation: rmLight 1100ms ease-out both;
+  animation-delay: var(--rm-glow-delay, 0ms);
+}
+
+@media (max-width: 640px) {
+  .nazzel-rm-lanterns {
+    inset: 104px 0 0 0;
+  }
+
+  .nazzel-rm-lantern {
+    --rm-chain-scale: 0.5;
+  }
+
+  .nazzel-rm-lamp {
+    width: calc(clamp(40px, 12vw, 62px) * var(--rm-scale, 1));
+  }
+
+  .nazzel-rm .nazzel-sz-stage {
+    padding-top: 32vh;
+  }
+}
+
+@keyframes rmSwing {
+  from {
+    transform: rotate(-2.2deg);
+  }
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+
+@keyframes rmLight {
+  0% {
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.92;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nazzel-rm-lantern {
+    animation: none;
+  }
+
+  .nazzel-rm-glow {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+`;
+
+const RAMADAN_LANTERNS = [
+  { left: '11%', chain: '0px', scale: 1, swing: '0ms', glow: '220ms' },
+  { left: '33%', chain: '46px', scale: 0.74, swing: '420ms', glow: '760ms' },
+  { left: '63%', chain: '18px', scale: 1.1, swing: '180ms', glow: '1240ms' },
+  { left: '84%', chain: '62px', scale: 0.82, swing: '640ms', glow: '1680ms' },
+];
+
+function CrescentMark({ id, className }: { id: string; className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <defs>
+        <mask id={id}>
+          <rect width="100" height="100" fill="black" />
+          <circle cx="50" cy="50" r="42" fill="white" />
+          <circle cx="65" cy="43" r="35" fill="black" />
+        </mask>
+      </defs>
+      <rect width="100" height="100" fill="currentColor" mask={`url(#${id})`} />
+    </svg>
+  );
+}
+
+function StarMark({ className, delay }: { className?: string; delay?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      style={{ '--sz-star-delay': delay ?? '0ms' } as CSSProperties}
+    >
+      <path
+        d="M12 0c1.1 7.2 4.8 10.9 12 12-7.2 1.1-10.9 4.8-12 12-1.1-7.2-4.8-10.9-12-12C7.2 10.9 10.9 7.2 12 0z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function LanternMark() {
+  return (
+    <svg viewBox="0 0 60 124" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M30 0v13" />
+        <path d="M22 13h16" />
+        <path d="M24 17h12l-1.6 4.4H25.6z" />
+        <path
+          className="nazzel-rm-body"
+          d="M30 21.4c-10.6 11.6-16.4 25-16.4 37.2 0 16.4 7 27 16.4 27s16.4-10.6 16.4-27c0-12.2-5.8-25.6-16.4-37.2z"
+        />
+        <path d="M30 85.6c-6 0-10.4 3.4-10.4 7.2h20.8c0-3.8-4.4-7.2-10.4-7.2z" />
+        <path d="M30 92.8v7.6" />
+        <circle cx="30" cy="107" r="4.2" />
+      </g>
+    </svg>
+  );
+}
+
+function RamadanLayer({ phase }: { phase: SimplePhase }) {
+  const showGreeting = phase === 'greeting' || phase === 'done';
+
+  return (
+    <div className="nazzel-sz nazzel-rm" data-phase={phase}>
+      <style>{SHARED_SEASON_STYLES + RAMADAN_STYLES}</style>
+
+      <div className="nazzel-rm-lanterns" aria-hidden="true">
+        {RAMADAN_LANTERNS.map((lamp, index) => (
+          <div
+            key={index}
+            className="nazzel-rm-lantern"
+            style={
+              {
+                left: lamp.left,
+                animationDelay: lamp.swing,
+                '--rm-chain': lamp.chain,
+                '--rm-scale': lamp.scale,
+                '--rm-glow-delay': lamp.glow,
+              } as CSSProperties
+            }
+          >
+            <span className="nazzel-rm-chain" />
+            <span className="nazzel-rm-lamp">
+              <span className="nazzel-rm-glow" />
+              <LanternMark />
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="nazzel-sz-stage">
+        <div className="nazzel-sz-sky">
+          <CrescentMark id="nzCrescentRamadan" className="nazzel-sz-crescent" />
+          <StarMark className="nazzel-sz-star" delay="0ms" />
+          <StarMark className="nazzel-sz-star" delay="700ms" />
+          <StarMark className="nazzel-sz-star" delay="1400ms" />
+        </div>
+
+        {showGreeting && (
+          <div className="nazzel-sz-greeting">
+            <p className="nazzel-sz-greet-big">منصة نزّل تهنئكم بشهر رمضان المبارك</p>
+            <span className="nazzel-sz-rule" aria-hidden="true" />
+            <p className="nazzel-sz-greet-small">رمضان كريم</p>
+          </div>
+        )}
+      </div>
+
+      {phase !== 'idle' && (
+        <div className="nazzel-sz-badge">
+          <CrescentMark id="nzBadgeRamadan" />
+          <span>رمضان كريم</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const EID_FITR_STYLES = `
+.nazzel-season-decor.nazzel-season-decor--eid_fitr {
+  opacity: 1;
+  z-index: 35;
+}
+
+.nazzel-ef-balloons,
+.nazzel-ef-ribbons {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.nazzel-ef-balloon {
+  position: absolute;
+  bottom: -20vh;
+  left: var(--ef-left, 20%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: efRise var(--ef-dur, 2600ms) cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  animation-delay: var(--ef-delay, 0ms);
+}
+
+.nazzel-ef-bal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--ef-w, 64px);
+  height: calc(var(--ef-w, 64px) * 1.16);
+  border-radius: 50% 50% 47% 47% / 45% 45% 55% 55%;
+  background: linear-gradient(
+    168deg,
+    color-mix(in srgb, var(--ef-c1) 55%, #ffffff) 0%,
+    var(--ef-c1) 36%,
+    var(--ef-c2) 88%
+  );
+  box-shadow:
+    inset -5px -11px 18px color-mix(in srgb, var(--ef-c2) 42%, #2a1a05),
+    inset 6px 8px 16px rgba(255, 255, 255, 0.38),
+    0 10px 24px color-mix(in srgb, var(--ef-c2) 20%, transparent);
+  transform-origin: 50% 92%;
+  animation: efSway 3.6s ease-in-out infinite alternate;
+  animation-delay: var(--ef-delay, 0ms);
+}
+
+.nazzel-ef-gloss {
+  position: absolute;
+  top: 7%;
+  left: 11%;
+  width: 44%;
+  height: 30%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.36) 46%,
+    rgba(255, 255, 255, 0) 76%
+  );
+  transform: rotate(-24deg);
+}
+
+.nazzel-ef-knot {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: calc(var(--ef-w, 64px) * 0.1);
+  height: calc(var(--ef-w, 64px) * 0.08);
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--ef-c2) 78%, #2a1a05);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.nazzel-ef-string {
+  width: calc(var(--ef-w, 64px) * 0.2);
+  height: calc(var(--ef-w, 64px) * 0.48);
+  margin-top: 5px;
+  opacity: 0.7;
+}
+
+.nazzel-ef-string path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--nazzel-accent) 55%, var(--nazzel-muted));
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* البالونات بتطلع وقت الاحتفال بس، وبعدها بتسيب المكان للشرائط والشارة */
+.nazzel-sz[data-phase="done"] .nazzel-ef-balloons {
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.nazzel-ef-ribbon {
+  position: absolute;
+  width: clamp(54px, 9vw, 132px);
+  color: color-mix(in srgb, var(--nazzel-accent) 62%, transparent);
+  animation: efDrift 6.4s ease-in-out infinite alternate;
+  animation-delay: var(--ef-rd, 0ms);
+}
+
+.nazzel-ef-ribbon svg {
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 640px) {
+  .nazzel-ef-balloon {
+    --ef-w: calc(var(--ef-w-base, 64px) * 0.72);
+  }
+}
+
+@keyframes efRise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.9);
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(calc(-1 * var(--ef-rise, 62vh))) scale(1);
+  }
+}
+
+@keyframes efSway {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+
+@keyframes efDrift {
+  from {
+    opacity: 0.3;
+    transform: translateY(0) rotate(-7deg);
+  }
+  to {
+    opacity: 0.68;
+    transform: translateY(-16px) rotate(7deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nazzel-ef-balloon {
+    animation: none;
+    bottom: 26vh;
+    opacity: 1;
+  }
+
+  .nazzel-ef-bal {
+    animation: none;
+  }
+
+  .nazzel-ef-ribbon {
+    animation: none;
+    opacity: 0.5;
+  }
+}
+`;
+
+const EID_FITR_BALLOONS = [
+  { left: '7%', w: '54px', dur: '2800ms', delay: '0ms', rise: '30vh', c1: 'var(--nazzel-accent)', c2: 'var(--nazzel-primary)' },
+  { left: '21%', w: '40px', dur: '3200ms', delay: '180ms', rise: '24vh', c1: 'var(--nazzel-primary)', c2: 'color-mix(in srgb, var(--nazzel-accent) 70%, var(--nazzel-primary))' },
+  { left: '36%', w: '58px', dur: '3000ms', delay: '80ms', rise: '34vh', c1: 'color-mix(in srgb, var(--nazzel-accent) 76%, #ffffff)', c2: 'var(--nazzel-accent)' },
+  { left: '58%', w: '44px', dur: '3400ms', delay: '300ms', rise: '26vh', c1: 'var(--nazzel-accent)', c2: 'var(--nazzel-primary)' },
+  { left: '74%', w: '56px', dur: '2900ms', delay: '120ms', rise: '32vh', c1: 'var(--nazzel-primary)', c2: 'var(--nazzel-accent)' },
+  { left: '89%', w: '40px', dur: '3300ms', delay: '420ms', rise: '22vh', c1: 'color-mix(in srgb, var(--nazzel-accent) 70%, #ffffff)', c2: 'var(--nazzel-primary)' },
+];
+
+const EID_FITR_RIBBONS = [
+  { left: '6%', top: '22%', rot: '-12deg', delay: '0ms' },
+  { left: '80%', top: '16%', rot: '14deg', delay: '900ms' },
+  { left: '16%', top: '68%', rot: '8deg', delay: '1600ms' },
+  { left: '70%', top: '72%', rot: '-9deg', delay: '2400ms' },
+];
+
+function RibbonMark() {
+  return (
+    <svg viewBox="0 0 140 24" aria-hidden="true" focusable="false">
+      <path
+        d="M2 18C24 4 44 4 68 12c24 8 44 8 70-6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function EidFitrLayer({ phase }: { phase: SimplePhase }) {
+  const showGreeting = phase === 'greeting' || phase === 'done';
+
+  return (
+    <div className="nazzel-sz nazzel-ef" data-phase={phase}>
+      <style>{SHARED_SEASON_STYLES + EID_FITR_STYLES}</style>
+
+      <div className="nazzel-ef-ribbons" aria-hidden="true">
+        {EID_FITR_RIBBONS.map((ribbon, index) => (
+          <span
+            key={index}
+            className="nazzel-ef-ribbon"
+            style={
+              {
+                left: ribbon.left,
+                top: ribbon.top,
+                rotate: ribbon.rot,
+                '--ef-rd': ribbon.delay,
+              } as CSSProperties
+            }
+          >
+            <RibbonMark />
+          </span>
+        ))}
+      </div>
+
+      <div className="nazzel-ef-balloons" aria-hidden="true">
+        {EID_FITR_BALLOONS.map((balloon, index) => (
+          <span
+            key={index}
+            className="nazzel-ef-balloon"
+            style={
+              {
+                '--ef-left': balloon.left,
+                '--ef-w': balloon.w,
+                '--ef-dur': balloon.dur,
+                '--ef-delay': balloon.delay,
+                '--ef-rise': balloon.rise,
+                '--ef-c1': balloon.c1,
+                '--ef-c2': balloon.c2,
+              } as CSSProperties
+            }
+          >
+            <span className="nazzel-ef-bal">
+              <span className="nazzel-ef-gloss" />
+              <span className="nazzel-ef-knot" />
+            </span>
+            <svg className="nazzel-ef-string" viewBox="0 0 24 62" aria-hidden="true" focusable="false">
+              <path d="M12 0 C 6 10, 20 20, 12 31 C 5 41, 18 50, 12 62" />
+            </svg>
+          </span>
+        ))}
+      </div>
+
+      <div className="nazzel-sz-stage">
+        <div className="nazzel-sz-sky">
+          <CrescentMark id="nzCrescentFitr" className="nazzel-sz-crescent" />
+          <StarMark className="nazzel-sz-star" delay="0ms" />
+          <StarMark className="nazzel-sz-star" delay="600ms" />
+          <StarMark className="nazzel-sz-star" delay="1200ms" />
+        </div>
+
+        {showGreeting && (
+          <div className="nazzel-sz-greeting">
+            <p className="nazzel-sz-greet-big">منصة نزّل تهنئكم بعيد الفطر المبارك</p>
+            <span className="nazzel-sz-rule" aria-hidden="true" />
+            <p className="nazzel-sz-greet-small">كل عام وأنتم بخير</p>
+          </div>
+        )}
+      </div>
+
+      {phase !== 'idle' && (
+        <div className="nazzel-sz-badge">
+          <CrescentMark id="nzBadgeFitr" />
+          <span>عيد الفطر</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const EID_ADHA_STYLES = `
+.nazzel-season-decor.nazzel-season-decor--eid_adha {
+  opacity: 1;
+  z-index: 35;
+}
+
+.nazzel-ea-figure {
+  position: relative;
+  z-index: 3;
+  width: clamp(150px, 24vw, 250px);
+  animation: eaFloat 4.6s ease-in-out infinite alternate;
+}
+
+.nazzel-ea-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 18px 30px color-mix(in srgb, var(--nazzel-primary) 26%, transparent));
+}
+
+.nazzel-ea-wool {
+  fill: color-mix(in srgb, var(--nazzel-card) 82%, #ffffff);
+}
+
+.nazzel-ea-face {
+  fill: color-mix(in srgb, var(--nazzel-accent) 20%, #ffffff);
+}
+
+.nazzel-ea-leg {
+  fill: color-mix(in srgb, var(--nazzel-primary) 52%, var(--nazzel-card));
+}
+
+.nazzel-ea-eye {
+  fill: color-mix(in srgb, var(--nazzel-primary) 72%, #000000);
+}
+
+.nazzel-ea-shadow {
+  fill: color-mix(in srgb, var(--nazzel-bg) 55%, transparent);
+}
+
+.nazzel-ea-halo {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 150%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--nazzel-accent) 26%, transparent) 0%,
+    transparent 66%
+  );
+  animation: eaHalo 5s ease-in-out infinite alternate;
+}
+
+@media (max-width: 640px) {
+  .nazzel-ea-figure {
+    width: clamp(120px, 40vw, 170px);
+  }
+}
+
+@keyframes eaFloat {
+  from {
+    transform: translateY(-4px);
+  }
+  to {
+    transform: translateY(5px);
+  }
+}
+
+@keyframes eaHalo {
+  from {
+    opacity: 0.45;
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  to {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nazzel-ea-figure,
+  .nazzel-ea-halo {
+    animation: none;
+  }
+}
+`;
+
+function SheepMark() {
+  return (
+    <svg viewBox="0 0 220 178" aria-hidden="true" focusable="false">
+      <ellipse className="nazzel-ea-shadow" cx="112" cy="164" rx="66" ry="7" opacity="0.7" />
+      <g className="nazzel-ea-wool">
+        <ellipse cx="104" cy="104" rx="58" ry="38" />
+        <circle cx="60" cy="86" r="20" />
+        <circle cx="88" cy="72" r="22" />
+        <circle cx="118" cy="70" r="22" />
+        <circle cx="144" cy="82" r="18" />
+        <circle cx="42" cy="98" r="11" />
+      </g>
+      <rect className="nazzel-ea-leg" x="78" y="130" width="12" height="30" rx="6" />
+      <rect className="nazzel-ea-leg" x="122" y="130" width="12" height="30" rx="6" />
+      <ellipse className="nazzel-ea-face" cx="166" cy="100" rx="18" ry="21" />
+      <ellipse
+        className="nazzel-ea-face"
+        cx="180"
+        cy="90"
+        rx="8.5"
+        ry="5"
+        transform="rotate(-28 180 90)"
+      />
+      <ellipse className="nazzel-ea-face" cx="186" cy="104" rx="9" ry="7.5" />
+      <circle className="nazzel-ea-eye" cx="172" cy="95" r="2.6" />
+      <path
+        d="M188 110c2 2 4 2 6 0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        opacity="0.45"
+      />
+    </svg>
+  );
+}
+
+function EidAdhaLayer({ phase }: { phase: SimplePhase }) {
+  const showGreeting = phase === 'greeting' || phase === 'done';
+
+  return (
+    <div className="nazzel-sz nazzel-ea" data-phase={phase}>
+      <style>{SHARED_SEASON_STYLES + EID_ADHA_STYLES}</style>
+
+      <div className="nazzel-sz-stage">
+        <div className="nazzel-sz-sky">
+          <CrescentMark id="nzCrescentAdha" className="nazzel-sz-crescent" />
+          <StarMark className="nazzel-sz-star" delay="0ms" />
+          <StarMark className="nazzel-sz-star" delay="650ms" />
+          <StarMark className="nazzel-sz-star" delay="1300ms" />
+        </div>
+
+        <div className="nazzel-ea-figure">
+          <span className="nazzel-ea-halo" aria-hidden="true" />
+          <SheepMark />
+        </div>
+
+        {showGreeting && (
+          <div className="nazzel-sz-greeting">
+            <p className="nazzel-sz-greet-big">منصة نزّل تهنئكم بعيد الأضحى المبارك</p>
+            <span className="nazzel-sz-rule" aria-hidden="true" />
+            <p className="nazzel-sz-greet-small">كل عام وأنتم بخير</p>
+          </div>
+        )}
+      </div>
+
+      {phase !== 'idle' && (
+        <div className="nazzel-sz-badge">
+          <CrescentMark id="nzBadgeAdha" />
+          <span>عيد الأضحى</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function hasSeenIntro(): boolean {
   if (typeof window === 'undefined') {
     return true;
@@ -579,6 +1462,28 @@ function markIntroSeen(): void {
     window.sessionStorage.setItem(INTRO_SESSION_KEY, '1');
   } catch {
     // التخزين مقفول — بنكمّل عادي، أسوأ حاجة إن الاحتفال يتكرر
+  }
+}
+
+function hasSeenKey(key: string): boolean {
+  if (typeof window === 'undefined') {
+    return true;
+  }
+  try {
+    return window.sessionStorage.getItem(key) === '1';
+  } catch {
+    return true;
+  }
+}
+
+function markSeenKey(key: string): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  try {
+    window.sessionStorage.setItem(key, '1');
+  } catch {
+    // التخزين مقفول — بنكمّل عادي، أسوأ حاجة إن الزينة تتكرر
   }
 }
 
@@ -604,8 +1509,11 @@ function prefersReducedMotion(): boolean {
  * الاحتفال بيظهر مرة واحدة في كل جلسة (sessionStorage). لو المستخدم مفعّل
  * «تقليل الحركة» مفيش نفخ ولا فرقعة: الأرقام والتهنئة بيظهروا ثابتين وخلاص.
  *
- * باقي المواسم (default / ramadan / eid_fitr / eid_adha) لسه زي ما هي: إطار فاضي،
- * من غير أي رسم، لحد ما زينتها تتبني.
+ * رمضان: فوانيس معلقة من فوق بتنور واحدة ورا التانية، هلال ونجوم، وبعدها التهنئة.
+ * عيد الفطر: هلال ونجوم وبالونات بتطلع وشرايط زينة خفيفة، وبعدها التهنئة.
+ * عيد الأضحى: خروف بأسلوب رسم بسيط مع هلال ونجوم، وبعدها التهنئة.
+ *
+ * الموسم الافتراضي (default) لسه زي ما هو: إطار فاضي من غير أي رسم.
  *
  * كل الألوان من متغيرات الثيم، والطبقة كلها pointer-events: none و aria-hidden.
  */
@@ -616,6 +1524,9 @@ export function SeasonDecor({ season, seasonYear }: SeasonDecorProps) {
 
   const [introSeen, setIntroSeen] = useState(hasSeenIntro);
   const [phase, setPhase] = useState<NewYearPhase>('idle');
+
+  const isSimpleSeason = season === 'ramadan' || season === 'eid_fitr' || season === 'eid_adha';
+  const [simplePhase, setSimplePhase] = useState<SimplePhase>('idle');
 
   useEffect(() => {
     if (!isNewYear || introSeen) {
@@ -649,6 +1560,37 @@ export function SeasonDecor({ season, seasonYear }: SeasonDecorProps) {
     };
   }, [isNewYear, introSeen]);
 
+  useEffect(() => {
+    if (!isSimpleSeason) {
+      return;
+    }
+
+    setSimplePhase('idle');
+
+    const key = simpleIntroKey(season);
+    if (hasSeenKey(key)) {
+      return;
+    }
+    markSeenKey(key);
+
+    if (prefersReducedMotion()) {
+      setSimplePhase('greeting');
+      const calmTimer = window.setTimeout(() => setSimplePhase('done'), SIMPLE_CALM_DONE_MS);
+      return () => {
+        window.clearTimeout(calmTimer);
+      };
+    }
+
+    setSimplePhase('intro');
+    const greetTimer = window.setTimeout(() => setSimplePhase('greeting'), SIMPLE_GREETING_MS);
+    const doneTimer = window.setTimeout(() => setSimplePhase('done'), SIMPLE_DONE_MS);
+
+    return () => {
+      window.clearTimeout(greetTimer);
+      window.clearTimeout(doneTimer);
+    };
+  }, [isSimpleSeason, season]);
+
   const showStage = isNewYear && phase !== 'idle';
   const showGreeting = phase === 'greeting' || phase === 'calm' || phase === 'done';
   const showDigits = phase === 'inflate' || phase === 'pop' || phase === 'calm';
@@ -659,7 +1601,9 @@ export function SeasonDecor({ season, seasonYear }: SeasonDecorProps) {
       aria-hidden="true"
       data-season={season}
       data-season-year={activeYear === null ? undefined : String(activeYear)}
-      className={`nazzel-season-decor${isNewYear ? ' nazzel-season-decor--newyear' : ''}`}
+      className={`nazzel-season-decor${isNewYear ? ' nazzel-season-decor--newyear' : ''}${
+        isSimpleSeason ? ` nazzel-season-decor--${season}` : ''
+      }`}
     >
       {isNewYear && (
         <>
@@ -747,6 +1691,10 @@ export function SeasonDecor({ season, seasonYear }: SeasonDecorProps) {
           </div>
         </>
       )}
+
+      {season === 'ramadan' && <RamadanLayer phase={simplePhase} />}
+      {season === 'eid_fitr' && <EidFitrLayer phase={simplePhase} />}
+      {season === 'eid_adha' && <EidAdhaLayer phase={simplePhase} />}
     </div>
   );
 }

@@ -40,7 +40,7 @@ export function StatsBar({ stats }: StatsBarProps) {
         return (
           <div
             key={item.label}
-            className="group flex flex-col items-center justify-center px-3 py-5 text-center transition-colors hover:bg-[#F7FAF9] sm:px-6 sm:py-6"
+            className="group flex flex-col items-center justify-center px-3 py-5 text-center transition-colors hover:bg-[var(--nazzel-surface-hover)] sm:px-6 sm:py-6"
           >
             <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-[10px] bg-nazzel-green-soft text-nazzel-green transition-transform duration-200 group-hover:scale-105">
               <Icon className="h-[18px] w-[18px]" aria-hidden="true" />

@@ -249,6 +249,27 @@ export function isSafeHttpUrl(rawUrl: string): boolean {
   }
 }
 
+
+const DATA_IMAGE_PREFIX = 'data:image/';
+const SAFE_DATA_IMAGE_TYPES = ['webp', 'png', 'jpeg', 'jpg', 'gif'];
+const MAX_ICON_DATA_URL_LENGTH = 400000;
+
+/** أيقونة آمنة: إما رابط http(s) أو صورة مضمّنة صغيرة (data:image/...) */
+export function isSafeImageSource(rawUrl: string): boolean {
+  const trimmed = rawUrl.trim();
+  if (!trimmed || trimmed.length > MAX_ICON_DATA_URL_LENGTH) {
+    return false;
+  }
+  if (trimmed.startsWith(DATA_IMAGE_PREFIX)) {
+    const head = trimmed.slice(0, 32).toLowerCase();
+    return (
+      trimmed.includes(';base64,') &&
+      SAFE_DATA_IMAGE_TYPES.some((type) => head.startsWith(`data:image/${type}`))
+    );
+  }
+  return isSafeHttpUrl(trimmed);
+}
+
 function clampString(value: unknown, maxLen: number): string {
   if (typeof value !== 'string') {
     return '';
@@ -295,7 +316,7 @@ export function sanitizeAppDoc(id: string, raw: Record<string, unknown>): AppEnt
 
   const updatedAt = normalizeUpdatedAtRaw(raw.updatedAt);
   const rawIconUrl = clampString(raw.iconUrl, LIMITS.url);
-  const iconUrl = isSafeHttpUrl(rawIconUrl) ? rawIconUrl : '';
+  const iconUrl = isSafeImageSource(rawIconUrl) ? rawIconUrl : '';
   const rawDownloadUrl = clampString(raw.downloadUrl, LIMITS.url);
   const downloadUrl = isSafeHttpUrl(rawDownloadUrl) ? rawDownloadUrl : '';
   const isPublished = raw.isPublished === true;

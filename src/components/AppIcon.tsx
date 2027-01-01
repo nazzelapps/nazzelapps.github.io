@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { AppCategory } from '../types/app';
-import { getAppInitial, isSafeHttpUrl } from '../utils/apps';
+import { getAppInitial, isSafeImageSource } from '../utils/apps';
 
 interface AppIconProps {
   nameAr: string;
@@ -26,7 +26,7 @@ export function AppIcon({
   inverted = false,
 }: AppIconProps) {
   const [imageFailed, setImageFailed] = useState(false);
-  const canShowImage = Boolean(iconUrl && isSafeHttpUrl(iconUrl) && !imageFailed);
+  const canShowImage = Boolean(iconUrl && isSafeImageSource(iconUrl) && !imageFailed);
   const initial = getAppInitial(nameAr);
 
   const boxClasses =

@@ -1,5 +1,5 @@
 import type { AppCategory, AppPlatform, DeveloperAppInput } from '../types/app';
-import { isSafeHttpUrl } from './apps';
+import { isSafeHttpUrl, isSafeImageSource } from './apps';
 
 export type DownloadAccessResult =
   | { status: 'allowed' }
@@ -133,8 +133,8 @@ export function validateDeveloperAppForm(input: DeveloperAppInput): ValidationRe
   if (validPlatforms.length === 0) {
     return { valid: false, error: 'اختر نظام تشغيل واحد على الأقل.' };
   }
-  if (iconUrl && !isSafeHttpUrl(iconUrl)) {
-    return { valid: false, error: 'رابط الأيقونة لازم يبدأ بـ https:// أو http://.' };
+  if (iconUrl && !isSafeImageSource(iconUrl)) {
+    return { valid: false, error: 'الأيقونة لازم تكون صورة مرفوعة أو رابط يبدأ بـ https:// أو http://.' };
   }
   if (!downloadUrl || !isSafeHttpUrl(downloadUrl)) {
     return { valid: false, error: 'اكتب رابط تحميل مباشر صحيح يبدأ بـ https:// أو http://.' };
